@@ -1,0 +1,164 @@
+# Threat catalogue: how raw evidence becomes a risk scenario (threat + vulnerability).
+#
+# Matching
+#   incidents        -> by MITRE ATT&CK technique id (techniques)
+#   control failures -> by keyword in the ControlWatch finding title (controlwatch_keywords,
+#                       case-insensitive, whole word). First matching entry in file order wins.
+#                       A failed finding that matches nothing becomes its own
+#                       "insecure configuration" risk (see register.py).
+#
+# Scoring knobs (all explained in docs/methodology.md)
+#   affects          CIA properties the threat harms; impact = highest asset value among them
+#   reaches_data     the threat's objective is the data, so linked data assets count too
+#   impact_modifier  added to impact (e.g. -1 for reconnaissance, which only enables other attacks)
+#   avoidable        the exposure comes from something the business does not need, so it can be removed
+#   mitigation       likelihood/impact reduction expected once the actions are in place
+#   transfer         optional; used only when mitigation alone cannot reach appetite
+threats:
+  - key: web-app-exploitation
+    threat: Exploitation of the public web application (SQL injection, path traversal)
+    vulnerability: Unvalidated input in the PHP portal, no web application firewall
+    techniques: [T1190]
+    affects: [C, I]
+    reaches_data: true
+    annex_a: [A.8.8, A.8.12, A.8.20, A.8.25, A.8.26, A.8.28, A.8.29, A.5.34]
+    mitigation:
+      actions:
+        - Rewrite data access with parameterised queries and validate file paths (secure coding)
+        - Put a web application firewall in front of web01
+        - Add SAST and DAST to the release pipeline
+        - Give the portal a least-privilege database account
+      likelihood_reduction: 3
+      cost: medium
+    transfer:
+      action: Cyber insurance covering breach response and customer notification costs
+      impact_reduction: 1
+
+  - key: credential-attack
+    threat: Password guessing and spraying against remote login (SSH, RDP)
+    vulnerability: Password-based remote login exposed without MFA, lockout or source restriction
+    techniques: [T1110.001, T1110.003, T1078]
+    controlwatch_keywords: [sshd, PermitRootLogin, PasswordAuthentication, MaxAuthTries, faillock]
+    affects: [C, I]
+    annex_a: [A.5.15, A.5.17, A.8.2, A.8.5, A.8.16, A.8.20]
+    mitigation:
+      actions:
+        - Disable password and root SSH login; keys only, through the bastion
+        - Enforce MFA for remote and privileged access
+        - Lock accounts after repeated failures (pam_faillock / AD lockout policy)
+        - Allow SSH and RDP only from the bastion and VPN ranges
+      likelihood_reduction: 3
+      cost: low
+
+  - key: persistence
+    threat: Attacker persistence after compromise (backdoor account, sudo membership, SSH key, web shell)
+    vulnerability: Privileged group and file changes are detected but not prevented or approved
+    techniques: [T1136.001, T1098, T1098.004, T1505.003]
+    controlwatch_keywords: [sudoers, AIDE, integrity]
+    affects: [C, I]
+    annex_a: [A.5.18, A.8.2, A.8.7, A.8.9, A.8.16, A.8.19, A.8.32]
+    mitigation:
+      actions:
+        - Manage local users, sudoers and authorized_keys from configuration management only
+        - Make the web root read-only for the web server user
+        - Auto-escalate FIM alerts on accounts, sudoers and the web root to L2
+      likelihood_reduction: 3
+      cost: low
+
+  - key: command-and-control
+    threat: Command-and-control traffic leaving a compromised host
+    vulnerability: No egress filtering or DNS filtering; unexpected listeners allowed
+    techniques: [T1071.004, T1571]
+    controlwatch_keywords: [ufw, firewall, nftables, iptables]
+    affects: [C, I]
+    annex_a: [A.5.7, A.8.7, A.8.16, A.8.20, A.8.22, A.8.23]
+    mitigation:
+      actions:
+        - Default-deny outbound traffic from servers; allow-list update and API destinations
+        - Resolve DNS through a filtering resolver fed with threat intelligence
+        - Block unexpected listening ports with the host firewall
+      likelihood_reduction: 3
+      cost: low
+
+  - key: log-tampering
+    threat: Tampering with or clearing of security logs to hide activity
+    vulnerability: Logs can be altered by local administrators before they reach the SIEM
+    techniques: [T1070.001, T1070.002]
+    controlwatch_keywords: [auditd, rsyslog, journald]
+    affects: [I]
+    annex_a: [A.5.28, A.8.15, A.8.16, A.8.17]
+    mitigation:
+      actions:
+        - Forward all security logs to the SIEM in near real time; alert when a source goes silent
+        - Keep the SIEM copy immutable for 90 days
+        - Run auditd with immutable rules on servers
+      likelihood_reduction: 2
+      impact_reduction: 1
+      cost: low
+
+  - key: malicious-execution
+    threat: Execution of malicious or encoded PowerShell on a user endpoint
+    vulnerability: No application control or PowerShell restrictions on workstations
+    techniques: [T1059.001]
+    affects: [C, I]
+    annex_a: [A.6.3, A.8.1, A.8.7, A.8.16, A.8.19]
+    mitigation:
+      actions:
+        - Deploy EDR and enable PowerShell script block logging
+        - Constrained Language Mode and application control for standard users
+        - Phishing awareness training for finance staff
+      likelihood_reduction: 3
+      cost: low
+
+  - key: privilege-misuse
+    threat: Attempted privilege escalation by an internal user
+    vulnerability: Broad interactive access to production hosts for non-admin staff
+    techniques: [T1548.003]
+    affects: [C, I]
+    annex_a: [A.5.15, A.5.18, A.8.2, A.8.15]
+    mitigation:
+      actions:
+        - Review who has shell access to web01; remove accounts without a business need
+        - Quarterly access review signed by the asset owner
+      likelihood_reduction: 1
+      cost: low
+
+  - key: reconnaissance
+    threat: Scanning of internet-facing services to find exploitable weaknesses
+    vulnerability: Services and version banners visible to anyone on the internet
+    techniques: [T1046, T1595.002, T1595.003]
+    affects: [C]
+    impact_modifier: -1
+    annex_a: [A.5.7, A.8.8, A.8.16, A.8.20, A.8.21]
+    mitigation:
+      actions:
+        - Rate-limit and block scanners at the edge; hide version banners
+        - Monthly external vulnerability scan
+      likelihood_reduction: 1
+      cost: medium
+
+  - key: unnecessary-services
+    threat: Exploitation of network services the business does not use
+    vulnerability: Services installed and listening that are not needed for the portal
+    controlwatch_keywords: [rpcbind, avahi, telnet, xinetd, cups]
+    affects: [C, I, A]
+    avoidable: true
+    avoid_action: Remove the unused packages and services from the server build
+    annex_a: [A.8.9, A.8.19, A.8.21]
+    mitigation:
+      actions:
+        - Remove or mask the unused services
+      likelihood_reduction: 2
+      cost: low
+
+  - key: unpatched-software
+    threat: Exploitation of known vulnerabilities in unpatched packages
+    vulnerability: Security updates are not applied automatically
+    controlwatch_keywords: [unattended-upgrades, updates, patches]
+    affects: [C, I, A]
+    annex_a: [A.8.8, A.8.19, A.8.32]
+    mitigation:
+      actions:
+        - Enable unattended security upgrades; monthly patch report to the asset owner
+      likelihood_reduction: 2
+      cost: low

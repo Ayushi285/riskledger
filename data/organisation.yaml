@@ -1,0 +1,28 @@
+# Fictional organisation used for the lab. Nothing here describes a real company.
+name: Kestrel Analytics Ltd (fictional)
+scope: >-
+  The customer analytics portal (public web server and customer database), the identity
+  service, staff workstations and the security monitoring stack (Wazuh SIEM, Suricata IDS)
+  whose lab telemetry comes from the nightwatch-soc and logsentinel projects.
+# Fixed so that re-running the tool on the same inputs gives identical outputs.
+assessment_date: 2026-12-02
+
+appetite_statement: >-
+  Kestrel accepts low risks without further action. Medium risks are tolerated when the
+  risk owner signs them off and they are reviewed every quarter. High and critical risks
+  are outside appetite: they must be treated until the residual score is 9 or lower, and
+  any residual risk still above 9 needs written acceptance from the CEO.
+
+risk_appetite:
+  accept_max: 4        # score 1-4 (Low): accept and monitor
+  tolerable_max: 9     # residual score 5-9 (Medium) is within appetite with owner sign-off
+  treatment_due_days:  # deadline to implement treatment, by inherent level
+    critical: 14
+    high: 30
+    medium: 90
+    low: 365
+  residual_approval:   # who accepts the residual risk, by residual level
+    low: Risk owner
+    medium: Risk owner
+    high: CEO (outside appetite)
+    critical: CEO (outside appetite)

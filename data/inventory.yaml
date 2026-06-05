@@ -1,0 +1,69 @@
+# Asset inventory for the fictional Kestrel Analytics lab (ISO 27001 A.5.9).
+# cia: business value of Confidentiality / Integrity / Availability, 1 (negligible) to 5 (severe).
+#      The scale is the impact scale in docs/methodology.md.
+# aliases: every host name or IP under which the asset appears in the SOC telemetry.
+# role: "observer" marks monitoring assets (IDS sensor, SIEM). Alerts they report are
+#       attributed to the host under attack, not to the observer.
+# linked_data: data assets this system can read; used only for threats whose objective
+#       is the data itself (see reaches_data in threat-catalogue.yaml).
+assets:
+  - id: AST-01
+    name: web01 public web server
+    type: server
+    description: Ubuntu 24.04, Apache + PHP customer portal. Target host in both SOC labs.
+    owner: Head of Engineering
+    cia: {c: 4, i: 4, a: 4}
+    internet_facing: true
+    aliases: [web01, 172.30.0.10, 10.0.0.5]
+    linked_data: [AST-05]
+
+  - id: AST-02
+    name: bastion01 SSH bastion
+    type: server
+    description: Jump host for administrator SSH access to production.
+    owner: IT Operations Lead
+    cia: {c: 4, i: 4, a: 3}
+    internet_facing: true
+    aliases: [bastion01]
+
+  - id: AST-03
+    name: siem01 Wazuh SIEM
+    type: security tooling
+    description: Wazuh manager and indexer. Central copy of security logs.
+    owner: Security Operations Lead
+    cia: {c: 4, i: 5, a: 4}
+    role: observer
+    aliases: [siem01, wazuh.manager, 172.30.0.2]
+
+  - id: AST-04
+    name: sensor01 Suricata IDS sensor
+    type: security tooling
+    description: Network IDS watching the web segment.
+    owner: Security Operations Lead
+    cia: {c: 3, i: 4, a: 3}
+    role: observer
+    aliases: [sensor01]
+
+  - id: AST-05
+    name: custdb01 customer database
+    type: database
+    description: MySQL database with customer contact details (PII), accounts and orders.
+    owner: Data Protection Officer
+    cia: {c: 5, i: 5, a: 4}
+    aliases: [custdb01]
+
+  - id: AST-06
+    name: WS-07 finance workstation
+    type: workstation
+    description: Windows 11 laptop used by the finance team.
+    owner: Finance Director
+    cia: {c: 4, i: 3, a: 2}
+    aliases: [WS-07]
+
+  - id: AST-07
+    name: DC01 domain controller
+    type: server
+    description: Active Directory domain controller; holds every staff identity.
+    owner: IT Operations Lead
+    cia: {c: 5, i: 5, a: 5}
+    aliases: [DC01]
