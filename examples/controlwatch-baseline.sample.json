@@ -1,0 +1,411 @@
+{
+  "schema": "controlwatch.findings/v1",
+  "generated_at": "2026-12-02T09:15:00Z",
+  "host": "web01",
+  "benchmark": "CIS Ubuntu Linux 24.04 LTS Benchmark v1.0.0 (Level 1 Server subset) + ControlWatch hardening profile",
+  "scan_label": "baseline",
+  "score": {
+    "passed": 6,
+    "failed": 10,
+    "not_applicable": 2,
+    "total": 18,
+    "percent": 37.5
+  },
+  "findings": [
+    {
+      "check_id": "CW-001",
+      "title": "Ensure sshd PermitRootLogin is disabled",
+      "cis_ref": "5.1.20",
+      "result": "failed",
+      "severity": "high",
+      "asset": "web01",
+      "rationale": "Direct root login over SSH removes accountability and gives an attacker the most privileged account in one step.",
+      "remediation": "Set 'PermitRootLogin no' in /etc/ssh/sshd_config.d/ and reload sshd.",
+      "evidence": {
+        "command": "sshd -T | grep -i permitrootlogin",
+        "output": "permitrootlogin yes",
+        "collected_at": "2026-12-02T09:14:02Z"
+      },
+      "iso27001": [
+        "A.8.2",
+        "A.8.5"
+      ],
+      "nist_csf": [
+        "PR.AA-05",
+        "PR.AA-03"
+      ]
+    },
+    {
+      "check_id": "CW-002",
+      "title": "Ensure sshd PasswordAuthentication is disabled",
+      "cis_ref": "",
+      "result": "failed",
+      "severity": "high",
+      "asset": "web01",
+      "rationale": "Password login over SSH allows brute force and password spraying from the internet. Not a CIS item; part of the ControlWatch hardening profile.",
+      "remediation": "Set 'PasswordAuthentication no' and require key-based login through the bastion.",
+      "evidence": {
+        "command": "sshd -T | grep -i passwordauthentication",
+        "output": "passwordauthentication yes",
+        "collected_at": "2026-12-02T09:14:03Z"
+      },
+      "iso27001": [
+        "A.5.17",
+        "A.8.5"
+      ],
+      "nist_csf": [
+        "PR.AA-03"
+      ]
+    },
+    {
+      "check_id": "CW-003",
+      "title": "Ensure sshd MaxAuthTries is set to 4 or less",
+      "cis_ref": "5.1.16",
+      "result": "failed",
+      "severity": "medium",
+      "asset": "web01",
+      "rationale": "Limiting attempts per connection slows down password guessing.",
+      "remediation": "Set 'MaxAuthTries 4' in sshd configuration.",
+      "evidence": {
+        "command": "sshd -T | grep -i maxauthtries",
+        "output": "maxauthtries 6",
+        "collected_at": "2026-12-02T09:14:04Z"
+      },
+      "iso27001": [
+        "A.8.5"
+      ],
+      "nist_csf": [
+        "PR.AA-03"
+      ]
+    },
+    {
+      "check_id": "CW-004",
+      "title": "Ensure ufw service is enabled",
+      "cis_ref": "4.2.3",
+      "result": "failed",
+      "severity": "high",
+      "asset": "web01",
+      "rationale": "Without a host firewall every listening service is reachable and outbound traffic is unrestricted.",
+      "remediation": "Enable ufw with default deny incoming and allow only 80/443 and SSH from the bastion.",
+      "evidence": {
+        "command": "ufw status verbose",
+        "output": "Status: inactive",
+        "collected_at": "2026-12-02T09:14:05Z"
+      },
+      "iso27001": [
+        "A.8.20",
+        "A.8.22"
+      ],
+      "nist_csf": [
+        "PR.IR-01"
+      ]
+    },
+    {
+      "check_id": "CW-005",
+      "title": "Ensure ufw default deny firewall policy",
+      "cis_ref": "4.2.7",
+      "result": "failed",
+      "severity": "medium",
+      "asset": "web01",
+      "rationale": "A default-allow policy lets a compromised host open new listeners and reach command-and-control servers.",
+      "remediation": "Run 'ufw default deny incoming' and 'ufw default deny outgoing', then allow required egress.",
+      "evidence": {
+        "command": "ufw status verbose | grep Default",
+        "output": "Default: allow (incoming), allow (outgoing), disabled (routed)",
+        "collected_at": "2026-12-02T09:14:06Z"
+      },
+      "iso27001": [
+        "A.8.20"
+      ],
+      "nist_csf": [
+        "PR.IR-01"
+      ]
+    },
+    {
+      "check_id": "CW-006",
+      "title": "Ensure auditd service is enabled and active",
+      "cis_ref": "6.3.1.2",
+      "result": "failed",
+      "severity": "medium",
+      "asset": "web01",
+      "rationale": "auditd records privileged actions in a form that is harder to tamper with than plain syslog files.",
+      "remediation": "Install auditd, enable the service and load immutable audit rules.",
+      "evidence": {
+        "command": "systemctl is-enabled auditd; systemctl is-active auditd",
+        "output": "Failed to get unit file state for auditd.service: No such file or directory",
+        "collected_at": "2026-12-02T09:14:07Z"
+      },
+      "iso27001": [
+        "A.8.15"
+      ],
+      "nist_csf": [
+        "PR.PS-04"
+      ]
+    },
+    {
+      "check_id": "CW-007",
+      "title": "Ensure rsyslog is configured to send logs to a remote log host",
+      "cis_ref": "6.1.3.6",
+      "result": "passed",
+      "severity": "medium",
+      "asset": "web01",
+      "rationale": "A remote copy of the logs survives local tampering.",
+      "remediation": "None required.",
+      "evidence": {
+        "command": "grep -E '^\\*\\.\\*\\s+@@' /etc/rsyslog.d/*.conf",
+        "output": "/etc/rsyslog.d/60-siem.conf:*.* @@172.30.0.2:514",
+        "collected_at": "2026-12-02T09:14:08Z"
+      },
+      "iso27001": [
+        "A.8.15",
+        "A.8.16"
+      ],
+      "nist_csf": [
+        "PR.PS-04",
+        "DE.CM-09"
+      ]
+    },
+    {
+      "check_id": "CW-008",
+      "title": "Ensure AIDE is installed",
+      "cis_ref": "6.3.1",
+      "result": "not_applicable",
+      "severity": "medium",
+      "asset": "web01",
+      "rationale": "File integrity monitoring is provided by the Wazuh agent (syscheck) on this host, which the organisation accepts as equivalent.",
+      "remediation": "None required while Wazuh syscheck covers /etc, /home/*/.ssh and the web root.",
+      "evidence": {
+        "command": "dpkg -s aide; grep -c '<directories' /var/ossec/etc/ossec.conf",
+        "output": "package 'aide' is not installed\n4",
+        "collected_at": "2026-12-02T09:14:09Z"
+      },
+      "iso27001": [
+        "A.8.9",
+        "A.8.16"
+      ],
+      "nist_csf": [
+        "DE.CM-09"
+      ]
+    },
+    {
+      "check_id": "CW-009",
+      "title": "Ensure unattended-upgrades is enabled for security updates",
+      "cis_ref": "",
+      "result": "failed",
+      "severity": "medium",
+      "asset": "web01",
+      "rationale": "Security patches that wait for manual installation leave known vulnerabilities open. Not a CIS item; part of the ControlWatch hardening profile.",
+      "remediation": "Install unattended-upgrades and enable the security origin.",
+      "evidence": {
+        "command": "apt-config dump APT::Periodic::Unattended-Upgrade",
+        "output": "APT::Periodic::Unattended-Upgrade \"0\";",
+        "collected_at": "2026-12-02T09:14:10Z"
+      },
+      "iso27001": [
+        "A.8.8",
+        "A.8.19"
+      ],
+      "nist_csf": [
+        "PR.PS-02",
+        "ID.RA-01"
+      ]
+    },
+    {
+      "check_id": "CW-010",
+      "title": "Ensure rpcbind services are not in use",
+      "cis_ref": "2.1.12",
+      "result": "failed",
+      "severity": "medium",
+      "asset": "web01",
+      "rationale": "rpcbind is not needed by the portal and exposes an extra network service.",
+      "remediation": "apt purge rpcbind",
+      "evidence": {
+        "command": "systemctl is-enabled rpcbind.socket rpcbind.service",
+        "output": "enabled\nenabled",
+        "collected_at": "2026-12-02T09:14:11Z"
+      },
+      "iso27001": [
+        "A.8.9",
+        "A.8.19"
+      ],
+      "nist_csf": [
+        "PR.PS-01"
+      ]
+    },
+    {
+      "check_id": "CW-011",
+      "title": "Ensure avahi daemon services are not in use",
+      "cis_ref": "2.1.3",
+      "result": "failed",
+      "severity": "low",
+      "asset": "web01",
+      "rationale": "mDNS service discovery is not needed on a server.",
+      "remediation": "apt purge avahi-daemon",
+      "evidence": {
+        "command": "systemctl is-enabled avahi-daemon.socket avahi-daemon.service",
+        "output": "enabled\nenabled",
+        "collected_at": "2026-12-02T09:14:12Z"
+      },
+      "iso27001": [
+        "A.8.9",
+        "A.8.19"
+      ],
+      "nist_csf": [
+        "PR.PS-01"
+      ]
+    },
+    {
+      "check_id": "CW-012",
+      "title": "Ensure permissions on /etc/shadow are configured",
+      "cis_ref": "7.1.5",
+      "result": "passed",
+      "severity": "high",
+      "asset": "web01",
+      "rationale": "Password hashes must only be readable by root and the shadow group.",
+      "remediation": "None required.",
+      "evidence": {
+        "command": "stat -Lc '%a %U %G' /etc/shadow",
+        "output": "640 root shadow",
+        "collected_at": "2026-12-02T09:14:13Z"
+      },
+      "iso27001": [
+        "A.5.17",
+        "A.8.3"
+      ],
+      "nist_csf": [
+        "PR.AA-01",
+        "PR.DS-01"
+      ]
+    },
+    {
+      "check_id": "CW-013",
+      "title": "Ensure strong password hashing algorithm is configured",
+      "cis_ref": "5.3.3.4.3",
+      "result": "passed",
+      "severity": "medium",
+      "asset": "web01",
+      "rationale": "yescrypt or sha512 hashes make offline cracking expensive.",
+      "remediation": "None required.",
+      "evidence": {
+        "command": "grep -E '^ENCRYPT_METHOD' /etc/login.defs",
+        "output": "ENCRYPT_METHOD YESCRYPT",
+        "collected_at": "2026-12-02T09:14:14Z"
+      },
+      "iso27001": [
+        "A.5.17",
+        "A.8.24"
+      ],
+      "nist_csf": [
+        "PR.AA-01",
+        "PR.DS-01"
+      ]
+    },
+    {
+      "check_id": "CW-014",
+      "title": "Ensure sudo log file exists",
+      "cis_ref": "5.2.3",
+      "result": "passed",
+      "severity": "medium",
+      "asset": "web01",
+      "rationale": "A dedicated sudo log makes privileged commands easy to review.",
+      "remediation": "None required.",
+      "evidence": {
+        "command": "grep -rE '^\\s*Defaults\\s+logfile=' /etc/sudoers /etc/sudoers.d/",
+        "output": "/etc/sudoers.d/01-logging:Defaults logfile=\"/var/log/sudo.log\"",
+        "collected_at": "2026-12-02T09:14:15Z"
+      },
+      "iso27001": [
+        "A.8.2",
+        "A.8.15"
+      ],
+      "nist_csf": [
+        "PR.PS-04"
+      ]
+    },
+    {
+      "check_id": "CW-015",
+      "title": "Ensure a single time synchronization daemon is in use",
+      "cis_ref": "2.3.1.1",
+      "result": "passed",
+      "severity": "low",
+      "asset": "web01",
+      "rationale": "Consistent timestamps are needed to correlate events across hosts.",
+      "remediation": "None required.",
+      "evidence": {
+        "command": "systemctl is-active systemd-timesyncd chrony",
+        "output": "active\ninactive",
+        "collected_at": "2026-12-02T09:14:16Z"
+      },
+      "iso27001": [
+        "A.8.17"
+      ],
+      "nist_csf": [
+        "PR.PS-01"
+      ]
+    },
+    {
+      "check_id": "CW-016",
+      "title": "Ensure /tmp is a separate partition",
+      "cis_ref": "1.1.2.1.1",
+      "result": "not_applicable",
+      "severity": "low",
+      "asset": "web01",
+      "rationale": "web01 runs as a container; /tmp is an overlay managed by the container runtime, so partition options are set on the host, not in the guest.",
+      "remediation": "None in the guest. Track on the container host baseline.",
+      "evidence": {
+        "command": "findmnt -kn /tmp",
+        "output": "",
+        "collected_at": "2026-12-02T09:14:17Z"
+      },
+      "iso27001": [
+        "A.8.9"
+      ],
+      "nist_csf": [
+        "PR.PS-01"
+      ]
+    },
+    {
+      "check_id": "CW-017",
+      "title": "Ensure AppArmor is enabled and all profiles are enforcing",
+      "cis_ref": "1.3.1.4",
+      "result": "failed",
+      "severity": "medium",
+      "asset": "web01",
+      "rationale": "Mandatory access control limits what a compromised Apache/PHP process can read or execute.",
+      "remediation": "Install apparmor-utils and set the Apache profile to enforce mode.",
+      "evidence": {
+        "command": "aa-status --enabled; aa-status | grep -E 'profiles are in (enforce|complain) mode'",
+        "output": "0 profiles are in enforce mode.\n0 profiles are in complain mode.",
+        "collected_at": "2026-12-02T09:14:18Z"
+      },
+      "iso27001": [
+        "A.8.9",
+        "A.8.27"
+      ],
+      "nist_csf": [
+        "PR.PS-01"
+      ]
+    },
+    {
+      "check_id": "CW-018",
+      "title": "Ensure core dumps are restricted",
+      "cis_ref": "1.5.3",
+      "result": "passed",
+      "severity": "low",
+      "asset": "web01",
+      "rationale": "Core dumps can contain secrets from process memory.",
+      "remediation": "None required.",
+      "evidence": {
+        "command": "sysctl fs.suid_dumpable",
+        "output": "fs.suid_dumpable = 0",
+        "collected_at": "2026-12-02T09:14:19Z"
+      },
+      "iso27001": [
+        "A.8.9"
+      ],
+      "nist_csf": [
+        "PR.PS-01"
+      ]
+    }
+  ]
+}

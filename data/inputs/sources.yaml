@@ -1,0 +1,23 @@
+# Provenance of every SOC input file. Paths are relative to this folder.
+# Links in the risk register point at the pinned commit of the source repository.
+sources:
+  - name: nightwatch-soc
+    type: nightwatch
+    file: nightwatch-soc/data.js
+    repo: https://github.com/Ayushi285/nightwatch-soc
+    commit: 2c4961e43da68cd096191628e2437f13bc442dc8
+    origin_path: dashboard/data.js
+    produced_by: >-
+      Committed in the nightwatch-soc repo; written by `python3 dashboard/export_alerts.py --sample`
+      (labelled sample=true, modelled on the six scripted attacks). Copied here unchanged.
+
+  - name: logsentinel
+    type: logsentinel
+    file: logsentinel/triage.json
+    repo: https://github.com/Ayushi285/logsentinel
+    commit: 3536336357e28e244e4096f9a92e9ba3c8fd6f5a
+    origin_path: samples/
+    produced_by: >-
+      Generated for RiskLedger by running LogSentinel on its own bundled sample day:
+      `uv run logsentinel analyze samples --year 2026 --json triage.json`
+      (3,090 events, 17 alerts, 7 incidents). Same incidents as docs/examples/triage.md in that repo.

@@ -1,0 +1,612 @@
+{
+  "incidents": [
+    {
+      "id": 1,
+      "entity": "198.51.100.23",
+      "severity": "critical",
+      "score": 42,
+      "first": "2026-12-01T01:20:25+00:00",
+      "last": "2026-12-01T01:53:34+00:00",
+      "tactics": [
+        "Initial Access",
+        "Credential Access",
+        "Persistence"
+      ],
+      "techniques": [
+        "T1190 Exploit Public-Facing Application",
+        "T1110.001 Brute Force: Password Guessing",
+        "T1078 Valid Accounts",
+        "T1136.001 Create Account: Local Account",
+        "T1098 Account Manipulation"
+      ],
+      "summary": "198.51.100.23: 01:20 sql injection attempt (3 events); then 01:20 path traversal / sensitive file access (3 events); then 01:48 ssh / rdp brute force (22 events); then 01:48 successful login after brute force (23 events); then 01:49 login outside business hours (1 event); then 01:52 local account created (1 event); then 01:53 account added to admin group (2 events).",
+      "iocs": {
+        "ips": [
+          "198.51.100.23"
+        ],
+        "users": [
+          "admin",
+          "backdoor",
+          "deploy"
+        ],
+        "hosts": [
+          "web01"
+        ],
+        "urls": [
+          "/.env",
+          "/.git/config",
+          "/download?file=../../../../etc/passwd",
+          "/products?id=3%20OR%201=1",
+          "/products?id=3%20UNION%20SELECT%20username,password%20FROM%20users--",
+          "/products?id=3;%20DROP%20TABLE%20users"
+        ]
+      },
+      "alerts": [
+        {
+          "rule_id": "LS-007",
+          "title": "SQL injection attempt",
+          "severity": "high",
+          "key": "198.51.100.23",
+          "first": "2026-12-01T01:20:25+00:00",
+          "last": "2026-12-01T01:20:48+00:00",
+          "count": 3,
+          "attack": {
+            "id": "T1190",
+            "name": "Exploit Public-Facing Application",
+            "tactic": "Initial Access"
+          },
+          "src_ips": [
+            "198.51.100.23"
+          ],
+          "users": [],
+          "hosts": [
+            "web01"
+          ]
+        },
+        {
+          "rule_id": "LS-009",
+          "title": "Path traversal / sensitive file access",
+          "severity": "high",
+          "key": "198.51.100.23",
+          "first": "2026-12-01T01:20:54+00:00",
+          "last": "2026-12-01T01:21:35+00:00",
+          "count": 3,
+          "attack": {
+            "id": "T1190",
+            "name": "Exploit Public-Facing Application",
+            "tactic": "Initial Access"
+          },
+          "src_ips": [
+            "198.51.100.23"
+          ],
+          "users": [],
+          "hosts": [
+            "web01"
+          ]
+        },
+        {
+          "rule_id": "LS-001",
+          "title": "SSH / RDP brute force",
+          "severity": "high",
+          "key": "198.51.100.23",
+          "first": "2026-12-01T01:48:02+00:00",
+          "last": "2026-12-01T01:49:26+00:00",
+          "count": 22,
+          "attack": {
+            "id": "T1110.001",
+            "name": "Brute Force: Password Guessing",
+            "tactic": "Credential Access"
+          },
+          "src_ips": [
+            "198.51.100.23"
+          ],
+          "users": [
+            "admin",
+            "deploy"
+          ],
+          "hosts": [
+            "web01"
+          ]
+        },
+        {
+          "rule_id": "LS-003",
+          "title": "Successful login after brute force",
+          "severity": "critical",
+          "key": "198.51.100.23",
+          "first": "2026-12-01T01:48:02+00:00",
+          "last": "2026-12-01T01:49:33+00:00",
+          "count": 23,
+          "attack": {
+            "id": "T1078",
+            "name": "Valid Accounts",
+            "tactic": "Initial Access"
+          },
+          "src_ips": [
+            "198.51.100.23"
+          ],
+          "users": [
+            "admin",
+            "deploy"
+          ],
+          "hosts": [
+            "web01"
+          ]
+        },
+        {
+          "rule_id": "LS-014",
+          "title": "Login outside business hours",
+          "severity": "low",
+          "key": "deploy",
+          "first": "2026-12-01T01:49:33+00:00",
+          "last": "2026-12-01T01:49:33+00:00",
+          "count": 1,
+          "attack": {
+            "id": "T1078",
+            "name": "Valid Accounts",
+            "tactic": "Initial Access"
+          },
+          "src_ips": [
+            "198.51.100.23"
+          ],
+          "users": [
+            "deploy"
+          ],
+          "hosts": [
+            "web01"
+          ]
+        },
+        {
+          "rule_id": "LS-005",
+          "title": "Local account created",
+          "severity": "medium",
+          "key": "web01",
+          "first": "2026-12-01T01:52:34+00:00",
+          "last": "2026-12-01T01:52:34+00:00",
+          "count": 1,
+          "attack": {
+            "id": "T1136.001",
+            "name": "Create Account: Local Account",
+            "tactic": "Persistence"
+          },
+          "src_ips": [],
+          "users": [
+            "backdoor"
+          ],
+          "hosts": [
+            "web01"
+          ]
+        },
+        {
+          "rule_id": "LS-006",
+          "title": "Account added to admin group",
+          "severity": "high",
+          "key": "web01",
+          "first": "2026-12-01T01:53:34+00:00",
+          "last": "2026-12-01T01:53:34+00:00",
+          "count": 2,
+          "attack": {
+            "id": "T1098",
+            "name": "Account Manipulation",
+            "tactic": "Persistence"
+          },
+          "src_ips": [],
+          "users": [
+            "backdoor"
+          ],
+          "hosts": [
+            "web01"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "entity": "host:WS-07",
+      "severity": "high",
+      "score": 14,
+      "first": "2026-12-01T14:05:00+00:00",
+      "last": "2026-12-01T14:20:00+00:00",
+      "tactics": [
+        "Execution",
+        "Defense Evasion"
+      ],
+      "techniques": [
+        "T1059.001 Command and Scripting Interpreter: PowerShell",
+        "T1070.001 Indicator Removal: Clear Windows Event Logs"
+      ],
+      "summary": "host:WS-07: 14:05 encoded or suspicious powershell (1 event); then 14:20 security log cleared (1 event).",
+      "iocs": {
+        "users": [
+          "jdoe"
+        ],
+        "hosts": [
+          "WS-07"
+        ],
+        "commands": [
+          "powershell.exe -nop -w hidden -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkA"
+        ]
+      },
+      "alerts": [
+        {
+          "rule_id": "LS-012",
+          "title": "Encoded or suspicious PowerShell",
+          "severity": "high",
+          "key": "WS-07",
+          "first": "2026-12-01T14:05:00+00:00",
+          "last": "2026-12-01T14:05:00+00:00",
+          "count": 1,
+          "attack": {
+            "id": "T1059.001",
+            "name": "Command and Scripting Interpreter: PowerShell",
+            "tactic": "Execution"
+          },
+          "src_ips": [],
+          "users": [
+            "jdoe"
+          ],
+          "hosts": [
+            "WS-07"
+          ]
+        },
+        {
+          "rule_id": "LS-013",
+          "title": "Security log cleared",
+          "severity": "high",
+          "key": "WS-07",
+          "first": "2026-12-01T14:20:00+00:00",
+          "last": "2026-12-01T14:20:00+00:00",
+          "count": 1,
+          "attack": {
+            "id": "T1070.001",
+            "name": "Indicator Removal: Clear Windows Event Logs",
+            "tactic": "Defense Evasion"
+          },
+          "src_ips": [],
+          "users": [
+            "jdoe"
+          ],
+          "hosts": [
+            "WS-07"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "entity": "192.0.2.77",
+      "severity": "high",
+      "score": 12,
+      "first": "2026-12-01T04:10:43+00:00",
+      "last": "2026-12-01T04:17:31+00:00",
+      "tactics": [
+        "Credential Access"
+      ],
+      "techniques": [
+        "T1110.001 Brute Force: Password Guessing",
+        "T1110.003 Brute Force: Password Spraying"
+      ],
+      "summary": "192.0.2.77: 04:10 ssh / rdp brute force (19 events); then 04:10 password spraying (19 events).",
+      "iocs": {
+        "ips": [
+          "192.0.2.77"
+        ],
+        "users": [
+          "admin",
+          "alice",
+          "git",
+          "guest",
+          "jenkins",
+          "oracle",
+          "postgres",
+          "support",
+          "test",
+          "ubuntu"
+        ],
+        "hosts": [
+          "web01"
+        ]
+      },
+      "alerts": [
+        {
+          "rule_id": "LS-001",
+          "title": "SSH / RDP brute force",
+          "severity": "high",
+          "key": "192.0.2.77",
+          "first": "2026-12-01T04:10:43+00:00",
+          "last": "2026-12-01T04:17:31+00:00",
+          "count": 19,
+          "attack": {
+            "id": "T1110.001",
+            "name": "Brute Force: Password Guessing",
+            "tactic": "Credential Access"
+          },
+          "src_ips": [
+            "192.0.2.77"
+          ],
+          "users": [
+            "admin",
+            "alice",
+            "git",
+            "guest",
+            "jenkins",
+            "oracle",
+            "postgres",
+            "support",
+            "test",
+            "ubuntu"
+          ],
+          "hosts": [
+            "web01"
+          ]
+        },
+        {
+          "rule_id": "LS-002",
+          "title": "Password spraying",
+          "severity": "high",
+          "key": "192.0.2.77",
+          "first": "2026-12-01T04:10:43+00:00",
+          "last": "2026-12-01T04:17:31+00:00",
+          "count": 19,
+          "attack": {
+            "id": "T1110.003",
+            "name": "Brute Force: Password Spraying",
+            "tactic": "Credential Access"
+          },
+          "src_ips": [
+            "192.0.2.77"
+          ],
+          "users": [
+            "admin",
+            "alice",
+            "git",
+            "guest",
+            "jenkins",
+            "oracle",
+            "postgres",
+            "support",
+            "test",
+            "ubuntu"
+          ],
+          "hosts": [
+            "web01"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "entity": "45.33.32.156",
+      "severity": "medium",
+      "score": 7,
+      "first": "2026-12-01T11:29:20+00:00",
+      "last": "2026-12-01T11:31:37+00:00",
+      "tactics": [
+        "Reconnaissance"
+      ],
+      "techniques": [
+        "T1595.002 Active Scanning: Vulnerability Scanning",
+        "T1595.003 Active Scanning: Wordlist Scanning"
+      ],
+      "summary": "45.33.32.156: 11:29 ids: et scan possible nmap user-agent observed (2 events); then 11:30 web vulnerability scanner (80 events); then 11:30 excessive 404 responses (content discovery) (80 events).",
+      "iocs": {
+        "ips": [
+          "45.33.32.156"
+        ],
+        "hosts": [
+          "sensor01",
+          "web01"
+        ]
+      },
+      "alerts": [
+        {
+          "rule_id": "LS-015",
+          "title": "IDS: ET SCAN Possible Nmap User-Agent Observed",
+          "severity": "medium",
+          "key": "45.33.32.156",
+          "first": "2026-12-01T11:29:20+00:00",
+          "last": "2026-12-01T11:31:37+00:00",
+          "count": 2,
+          "attack": null,
+          "src_ips": [
+            "45.33.32.156"
+          ],
+          "users": [],
+          "hosts": [
+            "sensor01"
+          ]
+        },
+        {
+          "rule_id": "LS-010",
+          "title": "Web vulnerability scanner",
+          "severity": "medium",
+          "key": "45.33.32.156",
+          "first": "2026-12-01T11:30:01+00:00",
+          "last": "2026-12-01T11:31:37+00:00",
+          "count": 80,
+          "attack": {
+            "id": "T1595.002",
+            "name": "Active Scanning: Vulnerability Scanning",
+            "tactic": "Reconnaissance"
+          },
+          "src_ips": [
+            "45.33.32.156"
+          ],
+          "users": [],
+          "hosts": [
+            "web01"
+          ]
+        },
+        {
+          "rule_id": "LS-011",
+          "title": "Excessive 404 responses (content discovery)",
+          "severity": "low",
+          "key": "45.33.32.156",
+          "first": "2026-12-01T11:30:01+00:00",
+          "last": "2026-12-01T11:31:37+00:00",
+          "count": 80,
+          "attack": {
+            "id": "T1595.003",
+            "name": "Active Scanning: Wordlist Scanning",
+            "tactic": "Reconnaissance"
+          },
+          "src_ips": [
+            "45.33.32.156"
+          ],
+          "users": [],
+          "hosts": [
+            "web01"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "entity": "203.0.113.45",
+      "severity": "medium",
+      "score": 6,
+      "first": "2026-12-01T02:03:02+00:00",
+      "last": "2026-12-01T02:05:46+00:00",
+      "tactics": [
+        "Credential Access"
+      ],
+      "techniques": [
+        "T1110.001 Brute Force: Password Guessing"
+      ],
+      "summary": "203.0.113.45: 02:03 ssh / rdp brute force (60 events).",
+      "iocs": {
+        "ips": [
+          "203.0.113.45"
+        ],
+        "users": [
+          "root"
+        ],
+        "hosts": [
+          "web01"
+        ]
+      },
+      "alerts": [
+        {
+          "rule_id": "LS-001",
+          "title": "SSH / RDP brute force",
+          "severity": "high",
+          "key": "203.0.113.45",
+          "first": "2026-12-01T02:03:02+00:00",
+          "last": "2026-12-01T02:05:46+00:00",
+          "count": 60,
+          "attack": {
+            "id": "T1110.001",
+            "name": "Brute Force: Password Guessing",
+            "tactic": "Credential Access"
+          },
+          "src_ips": [
+            "203.0.113.45"
+          ],
+          "users": [
+            "root"
+          ],
+          "hosts": [
+            "web01"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "entity": "10.0.0.66",
+      "severity": "medium",
+      "score": 6,
+      "first": "2026-12-01T22:40:02+00:00",
+      "last": "2026-12-01T22:40:50+00:00",
+      "tactics": [
+        "Credential Access"
+      ],
+      "techniques": [
+        "T1110.001 Brute Force: Password Guessing"
+      ],
+      "summary": "10.0.0.66: 22:40 ssh / rdp brute force (25 events).",
+      "iocs": {
+        "ips": [
+          "10.0.0.66"
+        ],
+        "users": [
+          "Administrator"
+        ],
+        "hosts": [
+          "DC01"
+        ]
+      },
+      "alerts": [
+        {
+          "rule_id": "LS-001",
+          "title": "SSH / RDP brute force",
+          "severity": "high",
+          "key": "10.0.0.66",
+          "first": "2026-12-01T22:40:02+00:00",
+          "last": "2026-12-01T22:40:50+00:00",
+          "count": 25,
+          "attack": {
+            "id": "T1110.001",
+            "name": "Brute Force: Password Guessing",
+            "tactic": "Credential Access"
+          },
+          "src_ips": [
+            "10.0.0.66"
+          ],
+          "users": [
+            "Administrator"
+          ],
+          "hosts": [
+            "DC01"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "entity": "host:web01",
+      "severity": "medium",
+      "score": 3,
+      "first": "2026-12-01T15:12:00+00:00",
+      "last": "2026-12-01T15:12:00+00:00",
+      "tactics": [
+        "Privilege Escalation"
+      ],
+      "techniques": [
+        "T1548.003 Abuse Elevation Control Mechanism: Sudo"
+      ],
+      "summary": "host:web01: 15:12 sudo access denied (1 event).",
+      "iocs": {
+        "users": [
+          "bob"
+        ],
+        "hosts": [
+          "web01"
+        ]
+      },
+      "alerts": [
+        {
+          "rule_id": "LS-004",
+          "title": "Sudo access denied",
+          "severity": "medium",
+          "key": "bob",
+          "first": "2026-12-01T15:12:00+00:00",
+          "last": "2026-12-01T15:12:00+00:00",
+          "count": 1,
+          "attack": {
+            "id": "T1548.003",
+            "name": "Abuse Elevation Control Mechanism: Sudo",
+            "tactic": "Privilege Escalation"
+          },
+          "src_ips": [],
+          "users": [
+            "bob"
+          ],
+          "hosts": [
+            "web01"
+          ]
+        }
+      ]
+    }
+  ],
+  "alert_count": 17
+}
