@@ -1,0 +1,105 @@
+# Statement of Applicability baseline for the fictional Kestrel Analytics Ltd.
+# One entry per ISO/IEC 27001:2022 Annex A control (all 93 must be present).
+#
+# applicable     true / false. Exclusions need a justification (ISO 27001 6.1.3 d).
+# status         implemented | partially implemented | planned | not implemented
+#                (ignored when applicable is false)
+# justification  why the control is included or excluded, independent of the risk register.
+#
+# RiskLedger adds, at build time: the risks each control treats, ControlWatch evidence
+# (passed / failed checks naming the control), and it downgrades "implemented" to
+# "partially implemented" when a ControlWatch check for that control failed.
+controls:
+  A.5.1:  {applicable: true, status: implemented, justification: "Information security policy approved by the CEO and published to staff"}
+  A.5.2:  {applicable: true, status: implemented, justification: "Roles defined in the ISMS manual; asset owners named in the inventory"}
+  A.5.3:  {applicable: true, status: partially implemented, justification: "Small team; production changes and approval are not yet separated for every system"}
+  A.5.4:  {applicable: true, status: implemented, justification: "Management review twice a year"}
+  A.5.5:  {applicable: true, status: implemented, justification: "Data protection authority and national CERT contacts kept in the incident plan"}
+  A.5.6:  {applicable: true, status: implemented, justification: "Membership of a regional ISAC and vendor security mailing lists"}
+  A.5.7:  {applicable: true, status: partially implemented, justification: "Threat feeds used by Suricata; no structured intelligence process yet"}
+  A.5.8:  {applicable: true, status: partially implemented, justification: "Security review checkpoint exists for new projects but is not always used"}
+  A.5.9:  {applicable: true, status: implemented, justification: "Asset inventory maintained in data/inventory.yaml with owners and CIA values"}
+  A.5.10: {applicable: true, status: implemented, justification: "Acceptable use policy signed by all staff"}
+  A.5.11: {applicable: true, status: implemented, justification: "Leaver checklist covers laptops and tokens"}
+  A.5.12: {applicable: true, status: implemented, justification: "Three-level classification scheme (public, internal, confidential)"}
+  A.5.13: {applicable: true, status: partially implemented, justification: "Documents labelled; database exports are not labelled automatically"}
+  A.5.14: {applicable: true, status: implemented, justification: "Customer data leaves only over TLS or the secure file portal"}
+  A.5.15: {applicable: true, status: partially implemented, justification: "Access control policy exists; remote access rules are not enforced on every host"}
+  A.5.16: {applicable: true, status: implemented, justification: "Identities managed in Active Directory with joiner-mover-leaver process"}
+  A.5.17: {applicable: true, status: partially implemented, justification: "Password policy defined; SSH still accepts passwords on some hosts"}
+  A.5.18: {applicable: true, status: partially implemented, justification: "Access reviews are annual, not quarterly, and miss local Linux accounts"}
+  A.5.19: {applicable: true, status: implemented, justification: "Hosting and SaaS suppliers assessed before contract"}
+  A.5.20: {applicable: true, status: implemented, justification: "Security clauses and breach notification duties in supplier contracts"}
+  A.5.21: {applicable: true, status: partially implemented, justification: "Software dependencies tracked for the portal only"}
+  A.5.22: {applicable: true, status: implemented, justification: "Annual supplier review"}
+  A.5.23: {applicable: true, status: implemented, justification: "Cloud hosting used for the portal; shared responsibility documented"}
+  A.5.24: {applicable: true, status: implemented, justification: "Incident response plan with L1/L2 escalation (nightwatch-soc playbooks PB-01 to PB-04)"}
+  A.5.25: {applicable: true, status: implemented, justification: "L1 triage criteria in the playbooks; LogSentinel ranks the queue"}
+  A.5.26: {applicable: true, status: implemented, justification: "Containment and recovery steps in each playbook"}
+  A.5.27: {applicable: true, status: partially implemented, justification: "Lessons learned section in the incident template is not always completed"}
+  A.5.28: {applicable: true, status: partially implemented, justification: "SIEM keeps evidence, but log retention is not protected against deletion"}
+  A.5.29: {applicable: true, status: planned, justification: "Security requirements during disruption to be added to the continuity plan"}
+  A.5.30: {applicable: true, status: partially implemented, justification: "Portal restore tested once; recovery objectives not formally set"}
+  A.5.31: {applicable: true, status: implemented, justification: "Register of legal and contractual requirements (GDPR, customer contracts)"}
+  A.5.32: {applicable: true, status: implemented, justification: "Software licences tracked; open-source licences reviewed for the portal"}
+  A.5.33: {applicable: true, status: implemented, justification: "Records retention schedule for finance and HR records"}
+  A.5.34: {applicable: true, status: partially implemented, justification: "The customer database holds PII (GDPR); records of processing kept, DPIA for the portal pending"}
+  A.5.35: {applicable: true, status: planned, justification: "First independent ISMS audit planned for next year"}
+  A.5.36: {applicable: true, status: partially implemented, justification: "Technical compliance checked with ControlWatch on web01 only"}
+  A.5.37: {applicable: true, status: implemented, justification: "Operating procedures and SOC playbooks documented"}
+  A.6.1:  {applicable: true, status: implemented, justification: "Reference checks for all hires; enhanced checks for administrators"}
+  A.6.2:  {applicable: true, status: implemented, justification: "Security responsibilities in employment contracts"}
+  A.6.3:  {applicable: true, status: partially implemented, justification: "Annual awareness module; no role-specific training for finance or admins"}
+  A.6.4:  {applicable: true, status: implemented, justification: "Disciplinary process in the staff handbook"}
+  A.6.5:  {applicable: true, status: implemented, justification: "Confidentiality duties continue after employment (contract clause)"}
+  A.6.6:  {applicable: true, status: implemented, justification: "NDAs for staff, contractors and suppliers"}
+  A.6.7:  {applicable: true, status: implemented, justification: "Remote working policy; VPN required for internal systems"}
+  A.6.8:  {applicable: true, status: implemented, justification: "Staff report events to the SOC mailbox; reporting covered in awareness training"}
+  A.7.1:  {applicable: true, status: implemented, justification: "Office perimeter defined; shared building with controlled reception"}
+  A.7.2:  {applicable: true, status: implemented, justification: "Badge access to the office"}
+  A.7.3:  {applicable: true, status: implemented, justification: "Network cabinet room locked"}
+  A.7.4:  {applicable: true, status: implemented, justification: "Building CCTV and alarm provided by the landlord"}
+  A.7.5:  {applicable: true, status: implemented, justification: "Fire and flood protection provided by the building; covered by insurance"}
+  A.7.6:  {applicable: false, justification: "No secure areas beyond the office; servers are hosted by the cloud provider (covered by A.5.23)"}
+  A.7.7:  {applicable: true, status: implemented, justification: "Clear desk and screen lock policy; screens lock after 5 minutes"}
+  A.7.8:  {applicable: true, status: implemented, justification: "Network equipment in the locked cabinet room"}
+  A.7.9:  {applicable: true, status: implemented, justification: "Laptops leave the office; full-disk encryption required"}
+  A.7.10: {applicable: true, status: implemented, justification: "USB storage blocked by default; encrypted drives for exceptions"}
+  A.7.11: {applicable: false, justification: "No on-premises processing facilities; power and cooling for servers are the hosting provider's responsibility (A.5.23)"}
+  A.7.12: {applicable: false, justification: "No on-premises data centre cabling; office network uses the landlord's structured cabling"}
+  A.7.13: {applicable: true, status: implemented, justification: "Laptops maintained under vendor warranty"}
+  A.7.14: {applicable: true, status: implemented, justification: "Disks wiped or destroyed with certificate before disposal"}
+  A.8.1:  {applicable: true, status: partially implemented, justification: "Laptops encrypted and managed; no EDR or application control yet"}
+  A.8.2:  {applicable: true, status: partially implemented, justification: "Domain admin rights restricted; local sudo and root SSH not controlled on Linux hosts"}
+  A.8.3:  {applicable: true, status: implemented, justification: "Customer data restricted to support and engineering roles"}
+  A.8.4:  {applicable: true, status: implemented, justification: "Source code in a private repository with branch protection"}
+  A.8.5:  {applicable: true, status: partially implemented, justification: "MFA on email and VPN; SSH and RDP still allow password-only login"}
+  A.8.6:  {applicable: true, status: implemented, justification: "Capacity alerts on the portal and database"}
+  A.8.7:  {applicable: true, status: partially implemented, justification: "Antivirus on workstations; no malware protection on Linux servers"}
+  A.8.8:  {applicable: true, status: partially implemented, justification: "Monthly manual patching; no external vulnerability scanning"}
+  A.8.9:  {applicable: true, status: partially implemented, justification: "Server builds documented but not enforced; ControlWatch measures drift on web01"}
+  A.8.10: {applicable: true, status: implemented, justification: "Customer data deleted at contract end per retention schedule"}
+  A.8.11: {applicable: true, status: implemented, justification: "Test environments use masked copies of customer data"}
+  A.8.12: {applicable: true, status: partially implemented, justification: "Email DLP rules for card and ID numbers; nothing on the web tier"}
+  A.8.13: {applicable: true, status: implemented, justification: "Nightly encrypted database backups, restore tested quarterly"}
+  A.8.14: {applicable: true, status: partially implemented, justification: "Database replicated; single web server"}
+  A.8.15: {applicable: true, status: partially implemented, justification: "Logs forwarded to Wazuh; auditd missing and local logs can be altered"}
+  A.8.16: {applicable: true, status: implemented, justification: "Wazuh, Suricata and LogSentinel detections with L1/L2 triage"}
+  A.8.17: {applicable: true, status: implemented, justification: "All hosts synchronise to the same NTP source"}
+  A.8.18: {applicable: true, status: implemented, justification: "Admin tools restricted to the IT group"}
+  A.8.19: {applicable: true, status: partially implemented, justification: "Workstations locked down; servers allow ad hoc package installs"}
+  A.8.20: {applicable: true, status: partially implemented, justification: "Perimeter firewall in place; host firewalls and egress filtering missing"}
+  A.8.21: {applicable: true, status: partially implemented, justification: "TLS on all public services; unused services still running on servers"}
+  A.8.22: {applicable: true, status: partially implemented, justification: "Office and server networks separated; web and database tiers share a segment"}
+  A.8.23: {applicable: true, status: partially implemented, justification: "DNS filtering on office network only; servers resolve directly"}
+  A.8.24: {applicable: true, status: implemented, justification: "TLS 1.2+ for all services; disk encryption; strong password hashing"}
+  A.8.25: {applicable: true, status: partially implemented, justification: "Code review required; security activities in the lifecycle not defined"}
+  A.8.26: {applicable: true, status: partially implemented, justification: "Security requirements written for new features, not for the legacy portal"}
+  A.8.27: {applicable: true, status: partially implemented, justification: "Architecture principles drafted; not applied to the existing portal"}
+  A.8.28: {applicable: true, status: not implemented, justification: "No secure coding standard; legacy portal uses string-built SQL"}
+  A.8.29: {applicable: true, status: not implemented, justification: "No SAST or DAST in the release pipeline"}
+  A.8.30: {applicable: false, justification: "All software development is done in-house; no development is outsourced"}
+  A.8.31: {applicable: true, status: implemented, justification: "Separate development, test and production environments"}
+  A.8.32: {applicable: true, status: implemented, justification: "Changes to production go through tickets and approval"}
+  A.8.33: {applicable: true, status: implemented, justification: "Test data is synthetic or masked"}
+  A.8.34: {applicable: true, status: implemented, justification: "Audit and scanning activities agreed with the asset owner and scheduled"}
