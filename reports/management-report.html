@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Risk Report</title><style>
+:root{--bg:#ffffff;--fg:#1d2433;--muted:#5b6476;--line:#d9dee7;--panel:#f5f7fa;
+--low:#d8f0dc;--low-fg:#1e6b2d;--med:#fdf1c7;--med-fg:#7a5a00;--high:#fddcc2;--high-fg:#8a3d00;
+--crit:#f8c9c9;--crit-fg:#8f1616;--accent:#24407a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 32px}
+h1{font-size:20px;margin:0 0 2px;font-weight:600}
+h2{font-size:14px;margin:22px 0 8px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+.sub{color:var(--muted);margin:0 0 4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.kpi b{display:block;font-size:20px;font-weight:600}
+.kpi span{color:var(--muted);font-size:12px}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12px}
+.badge{display:inline-block;padding:1px 6px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+.Low{background:var(--low);color:var(--low-fg)}.Medium{background:var(--med);color:var(--med-fg)}
+.High{background:var(--high);color:var(--high-fg)}.Critical{background:var(--crit);color:var(--crit-fg)}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.heat{table-layout:fixed}
+.heat td{height:46px;text-align:center;border:2px solid var(--bg);font-weight:600;font-size:15px}
+.heat td small{display:block;font-weight:400;font-size:10px}
+.heat th{border:none;text-align:center;font-weight:400;font-size:11px}
+.heat th.row{text-align:right;padding-right:8px;width:92px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.note{color:var(--muted);font-size:12px}
+.scroll{overflow-x:auto}
+footer{margin-top:22px;border-top:1px solid var(--line);padding-top:10px;color:var(--muted);font-size:12px}
+@media print{main{padding:0}body{font-size:11px}.kpi b{font-size:16px}h2{margin-top:14px}}
+@page{size:A4 landscape;margin:12mm}
+</style></head>
+<body><main>
+<h1>Information security risk report</h1>
+<p class="sub">Kestrel Analytics Ltd (fictional) · assessment 2026-12-02 · ISO/IEC 27005 style 5×5 matrix · lab data, fictional organisation</p>
+<p class="sub">Kestrel accepts low risks without further action. Medium risks are tolerated when the risk owner signs them off and they are reviewed every quarter. High and critical risks are outside appetite: they must be treated until the residual score is 9 or lower, and any residual risk still above 9 needs written acceptance from the CEO.</p>
+<div class="kpis"><div class="kpi"><b>13</b><span>risks from incidents and failed controls</span></div><div class="kpi"><b>11 → 0</b><span>high or critical, before → after planned treatment</span></div><div class="kpi"><b>13/13</b><span>within appetite after treatment (score ≤ 9)</span></div><div class="kpi"><b>0</b><span>residual risks needing CEO acceptance</span></div><div class="kpi"><b>89/93</b><span>Annex A controls applicable</span></div></div>
+
+<h2>Top 5 risks</h2>
+<div class="scroll"><table><tr><th>ID</th><th>Asset</th><th>Threat</th><th>Inherent L×I</th><th>Treatment</th><th>Target residual</th><th>Owner</th><th>Due</th></tr>
+<tr><td>RISK-010</td><td>web01 public web server</td><td>Exploitation of the public web application (SQL injection, path traversal)<br><span class="note">incident: 5 evidence items</span></td><td>5×5 <span class="badge Critical">25 Critical</span></td><td>mitigate + transfer</td><td>2×4 <span class="badge Medium">8 Medium</span></td><td>Head of Engineering</td><td>2026-12-16</td></tr><tr><td>RISK-013</td><td>DC01 domain controller</td><td>Password guessing and spraying against remote login (SSH, RDP)<br><span class="note">incident: 1 evidence items</span></td><td>4×5 <span class="badge Critical">20 Critical</span></td><td>mitigate</td><td>1×5 <span class="badge Medium">5 Medium</span></td><td>IT Operations Lead</td><td>2026-12-16</td></tr><tr><td>RISK-001</td><td>web01 public web server</td><td>Command-and-control traffic leaving a compromised host<br><span class="note">incident + control failure: 4 evidence items</span></td><td>5×4 <span class="badge Critical">20 Critical</span></td><td>mitigate</td><td>2×4 <span class="badge Medium">8 Medium</span></td><td>Head of Engineering</td><td>2026-12-16</td></tr><tr><td>RISK-003</td><td>web01 public web server</td><td>Password guessing and spraying against remote login (SSH, RDP)<br><span class="note">incident + control failure: 12 evidence items</span></td><td>5×4 <span class="badge Critical">20 Critical</span></td><td>mitigate</td><td>2×4 <span class="badge Medium">8 Medium</span></td><td>Head of Engineering</td><td>2026-12-16</td></tr><tr><td>RISK-004</td><td>web01 public web server</td><td>Tampering with or clearing of security logs to hide activity<br><span class="note">incident + control failure: 2 evidence items</span></td><td>5×4 <span class="badge Critical">20 Critical</span></td><td>mitigate</td><td>3×3 <span class="badge Medium">9 Medium</span></td><td>Head of Engineering</td><td>2026-12-16</td></tr></table></div>
+
+<div class="maps"><div><h2>Heat map: inherent</h2><table class="heat"><tr><th class="row">Likelihood ↓ / Impact →</th><th>1<br>Negligible</th><th>2<br>Minor</th><th>3<br>Moderate</th><th>4<br>Major</th><th>5<br>Severe</th></tr><tr><th class="row">5 Almost certain</th><td class="Medium" title=""></td><td class="High" title=""></td><td class="High" title="RISK-011">1<small>RISK-011</small></td><td class="Critical" title="RISK-001, RISK-003, RISK-004, RISK-005, RISK-012">5<small>RISK-001, RISK-003, RISK-004, RISK-005, RISK-012</small></td><td class="Critical" title="RISK-010">1<small>RISK-010</small></td></tr><tr><th class="row">4 Likely</th><td class="Low" title=""></td><td class="Medium" title=""></td><td class="High" title=""></td><td class="High" title=""></td><td class="Critical" title="RISK-013">1<small>RISK-013</small></td></tr><tr><th class="row">3 Possible</th><td class="Low" title=""></td><td class="Medium" title=""></td><td class="Medium" title="RISK-007">1<small>RISK-007</small></td><td class="High" title="RISK-002, RISK-008, RISK-009">3<small>RISK-002, RISK-008, RISK-009</small></td><td class="High" title=""></td></tr><tr><th class="row">2 Unlikely</th><td class="Low" title=""></td><td class="Low" title=""></td><td class="Medium" title=""></td><td class="Medium" title="RISK-006">1<small>RISK-006</small></td><td class="High" title=""></td></tr><tr><th class="row">1 Rare</th><td class="Low" title=""></td><td class="Low" title=""></td><td class="Low" title=""></td><td class="Low" title=""></td><td class="Medium" title=""></td></tr></table></div><div><h2>Heat map: target residual</h2><table class="heat"><tr><th class="row">Likelihood ↓ / Impact →</th><th>1<br>Negligible</th><th>2<br>Minor</th><th>3<br>Moderate</th><th>4<br>Major</th><th>5<br>Severe</th></tr><tr><th class="row">5 Almost certain</th><td class="Medium" title=""></td><td class="High" title=""></td><td class="High" title=""></td><td class="Critical" title=""></td><td class="Critical" title=""></td></tr><tr><th class="row">4 Likely</th><td class="Low" title=""></td><td class="Medium" title=""></td><td class="High" title=""></td><td class="High" title=""></td><td class="Critical" title=""></td></tr><tr><th class="row">3 Possible</th><td class="Low" title=""></td><td class="Medium" title="RISK-011">1<small>RISK-011</small></td><td class="Medium" title="RISK-004, RISK-007">2<small>RISK-004, RISK-007</small></td><td class="High" title=""></td><td class="High" title=""></td></tr><tr><th class="row">2 Unlikely</th><td class="Low" title=""></td><td class="Low" title=""></td><td class="Medium" title=""></td><td class="Medium" title="RISK-001, RISK-003, RISK-005, RISK-010, RISK-012">5<small>RISK-001, RISK-003, RISK-005, RISK-010, RISK-012</small></td><td class="High" title=""></td></tr><tr><th class="row">1 Rare</th><td class="Low" title=""></td><td class="Low" title=""></td><td class="Low" title=""></td><td class="Low" title="RISK-002, RISK-006, RISK-008, RISK-009">4<small>RISK-002, RISK-006, RISK-008, RISK-009</small></td><td class="Medium" title="RISK-013">1<small>RISK-013</small></td></tr></table></div></div>
+
+<div class="cols">
+<div><h2>Treatment summary</h2><table><tr><th>Option</th><th>Risks</th><th>Which</th></tr><tr><td>mitigate</td><td>11</td><td class='note'>RISK-001, RISK-002, RISK-003, RISK-004, RISK-005, RISK-006, RISK-009, RISK-010, RISK-011, RISK-012, RISK-013</td></tr><tr><td>transfer</td><td>0 + 1 as secondary</td><td class='note'>RISK-010</td></tr><tr><td>avoid</td><td>1</td><td class='note'>RISK-008</td></tr><tr><td>accept</td><td>1</td><td class='note'>RISK-007</td></tr></table></div>
+<div><h2>Decisions needed</h2><ul><li>None. Every risk reaches appetite once the planned treatment is in place.</li></ul>
+<h2>Statement of Applicability</h2>
+<p>93 Annex A controls: <b>89 applicable</b>, 4 not applicable;
+28 selected to treat a risk. Organizational 37/37 · People 8/8 · Physical 11/14 · Technological 33/34.</p><p class="note">Applicable controls: 54 implemented, 31 partially implemented, 2 planned, 2 not implemented.</p></div>
+</div>
+
+<footer>Generated by RiskLedger from: nightwatch-soc (nightwatch-soc@2c4961e dashboard/data.js); logsentinel (logsentinel@3536336 samples/); ControlWatch baseline controlwatch-baseline.sample.json.
+Incident evidence is lab sample data from NightWatch SOC and LogSentinel; configuration findings come from a SAMPLE ControlWatch file until the real scan is plugged in.
+Target residual scores assume the planned treatment is implemented. Full detail: risk-register.csv, statement-of-applicability.csv.</footer>
+</main></body></html>

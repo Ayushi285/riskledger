@@ -1,0 +1,79 @@
+{
+  "organisation": "Kestrel Analytics Ltd (fictional)",
+  "assessment_date": "2026-12-02",
+  "inputs": {
+    "files": [
+      "nightwatch-soc (nightwatch-soc@2c4961e dashboard/data.js)",
+      "logsentinel (logsentinel@3536336 samples/)",
+      "ControlWatch baseline controlwatch-baseline.sample.json"
+    ],
+    "evidence_items": 41,
+    "unmapped_evidence": 0
+  },
+  "risks": 13,
+  "by_source_type": {
+    "incident + control failure": 3,
+    "control failure": 3,
+    "incident": 7
+  },
+  "inherent_levels": {
+    "Low": 0,
+    "Medium": 2,
+    "High": 4,
+    "Critical": 7
+  },
+  "residual_levels": {
+    "Low": 4,
+    "Medium": 9,
+    "High": 0,
+    "Critical": 0
+  },
+  "high_or_critical_inherent": 11,
+  "high_or_critical_residual": 0,
+  "within_appetite_after_treatment": 13,
+  "treatments": {
+    "mitigate": 11,
+    "transfer": 0,
+    "avoid": 1,
+    "accept": 1
+  },
+  "secondary_treatments": {
+    "transfer": 1
+  },
+  "total_inherent_score": 213,
+  "total_residual_score": 85,
+  "soa": {
+    "controls": 93,
+    "applicable": 89,
+    "not_applicable": 4,
+    "linked_to_risks": 28,
+    "status": {
+      "implemented": 54,
+      "partially implemented": 31,
+      "planned": 2,
+      "not implemented": 2
+    },
+    "by_theme": {
+      "Organizational controls": {
+        "controls": 37,
+        "applicable": 37,
+        "not_applicable": 0
+      },
+      "People controls": {
+        "controls": 8,
+        "applicable": 8,
+        "not_applicable": 0
+      },
+      "Physical controls": {
+        "controls": 14,
+        "applicable": 11,
+        "not_applicable": 3
+      },
+      "Technological controls": {
+        "controls": 34,
+        "applicable": 33,
+        "not_applicable": 1
+      }
+    }
+  }
+}
