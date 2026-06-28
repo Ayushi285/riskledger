@@ -136,16 +136,15 @@ def load(path: Path, source: SourceInfo) -> ImportResult:
         findings.append(finding)
         if finding.result != "failed":
             continue
-        cis = f" (CIS {finding.cis_ref})" if finding.cis_ref else ""
         result.evidence.append(
             Evidence(
                 kind="control_failure",
                 source=source.name,
-                ref=f"ControlWatch {doc['scan_label']} {finding.check_id}{cis}",
+                ref=f"ControlWatch {doc['scan_label']} {finding.check_id} [{finding.asset}]",
                 title=finding.title,
                 host=finding.asset,
                 severity=finding.severity,
-                link=source.file,
+                link=source.url(),
                 check_id=finding.check_id,
                 controls=finding.iso27001,
                 remediation=finding.remediation,

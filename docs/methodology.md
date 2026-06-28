@@ -13,8 +13,8 @@ gives them. RiskLedger applies the same idea to SOC output. A SIEM rates an aler
 alarming the event looks. A risk owner needs to know how likely the scenario is **for this
 asset** and how much it would hurt **this business**.
 
-The sample run shows the difference. LogSentinel rated the RDP brute force against `DC01`
-as a MEDIUM incident (score 6, sixth of its seven incidents). In RiskLedger it is **RISK-013,
+The committed run shows the difference. LogSentinel rated the RDP brute force against `DC01`
+as a MEDIUM incident (score 6, sixth of its seven incidents). In RiskLedger it is **RISK-018,
 Critical (4 x 5 = 20)**, because the target is the domain controller that holds every staff
 identity (CIA 5/5/5). Severity describes the event. Risk describes what it means for the
 business.
@@ -27,14 +27,14 @@ scenarios like this:
 | Evidence | Asset | Threat / vulnerability |
 |---|---|---|
 | SOC alert (LogSentinel, NightWatch SOC) | host in the alert, resolved through `aliases` in the inventory | ATT&CK technique matched to `techniques` in `data/threat-catalogue.yaml` |
-| Failed ControlWatch check | `asset` field (or the scan `host`) | keyword in the check title matched to `controlwatch_keywords`; no match gives a stand-alone "insecure configuration" risk |
+| Failed ControlWatch check | `asset` field (or the scan `host`) | keyword in the check title matched to `controlwatch_keywords`; no match: grouped per asset and primary Annex A control (first control the check names) into one "insecure configuration" risk |
 
 * Alerts reported by an **observer** (IDS sensor, SIEM) are attributed to the attacked host
   in the same incident, not to the sensor.
 * NightWatch SOC alerts without an ATT&CK technique (keepalives, PAM sessions, dpkg) are
   background noise and are skipped.
 * All evidence for the same *(asset, threat)* pair becomes **one** risk, so 46 failed SSH
-  logins, a successful login and three failed sshd checks produce one credential-attack risk
+  logins, a successful login and nine failed SSH, password and lockout checks produce one credential-attack risk
   with every source listed.
 * The **risk owner** is the asset owner from the inventory (6.1.2 c 2).
 
@@ -110,7 +110,7 @@ The four ISO 27005 options are chosen by fixed rules, in this order:
 
 1. **Accept** if the inherent score is 4 or lower.
 2. **Avoid** if the exposure comes from something the business does not need (`avoidable`,
-   e.g. rpcbind and avahi on the web server): remove it. Residual likelihood becomes 1, and
+   e.g. the HTTP TRACE method and unneeded Apache modules on the web server): remove it. Residual likelihood becomes 1, and
    impact is kept so the register still shows what was at stake.
 3. **Accept** a Medium risk (5 to 9) when its mitigation is not low cost. It is already
    within appetite, and the owner signs it off.

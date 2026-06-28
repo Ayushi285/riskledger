@@ -21,3 +21,13 @@ sources:
       Generated for RiskLedger by running LogSentinel on its own bundled sample day:
       `uv run logsentinel analyze samples --year 2026 --json triage.json`
       (3,090 events, 17 alerts, 7 incidents). Same incidents as docs/examples/triage.md in that repo.
+
+  - name: controlwatch
+    type: controlwatch
+    file: controlwatch/findings.json
+    repo: https://github.com/Ayushi285/controlwatch
+    commit: 46a50fd
+    origin_path: reports/baseline/findings.json
+    produced_by: >-
+      Real ControlWatch baseline scan of the web01 lab container (42 checks: 8 passed,
+      31 failed, 3 not applicable). Copied unchanged from reports/baseline/findings.json.

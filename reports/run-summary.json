@@ -5,51 +5,51 @@
     "files": [
       "nightwatch-soc (nightwatch-soc@2c4961e dashboard/data.js)",
       "logsentinel (logsentinel@3536336 samples/)",
-      "ControlWatch baseline controlwatch-baseline.sample.json"
+      "ControlWatch baseline scan (controlwatch@46a50fd reports/baseline/findings.json)"
     ],
-    "evidence_items": 41,
+    "evidence_items": 62,
     "unmapped_evidence": 0
   },
-  "risks": 13,
+  "risks": 18,
   "by_source_type": {
-    "incident + control failure": 3,
-    "control failure": 3,
-    "incident": 7
+    "incident + control failure": 5,
+    "control failure": 8,
+    "incident": 5
   },
   "inherent_levels": {
     "Low": 0,
-    "Medium": 2,
-    "High": 4,
+    "Medium": 3,
+    "High": 8,
     "Critical": 7
   },
   "residual_levels": {
-    "Low": 4,
-    "Medium": 9,
+    "Low": 6,
+    "Medium": 12,
     "High": 0,
     "Critical": 0
   },
-  "high_or_critical_inherent": 11,
+  "high_or_critical_inherent": 15,
   "high_or_critical_residual": 0,
-  "within_appetite_after_treatment": 13,
+  "within_appetite_after_treatment": 18,
   "treatments": {
-    "mitigate": 11,
+    "mitigate": 17,
     "transfer": 0,
     "avoid": 1,
-    "accept": 1
+    "accept": 0
   },
   "secondary_treatments": {
     "transfer": 1
   },
-  "total_inherent_score": 213,
-  "total_residual_score": 85,
+  "total_inherent_score": 280,
+  "total_residual_score": 117,
   "soa": {
     "controls": 93,
     "applicable": 89,
     "not_applicable": 4,
-    "linked_to_risks": 28,
+    "linked_to_risks": 30,
     "status": {
-      "implemented": 54,
-      "partially implemented": 31,
+      "implemented": 50,
+      "partially implemented": 35,
       "planned": 2,
       "not implemented": 2
     },

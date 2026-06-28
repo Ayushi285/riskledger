@@ -63,10 +63,37 @@ def test_incident_and_failure_on_same_scenario_merge(real_data):
     assert "A.8.5" in risk.controls
 
 
-def test_unmatched_failure_becomes_config_risk(real_data):
+def test_unmatched_failures_group_by_primary_control(real_data):
     org, assets, catalogue = real_data
-    built = register.build([failure(title="Ensure AppArmor is enforcing")], catalogue, assets, org)
-    assert built.risks[0].threat.key == "config-CW-001"
+    evs = [failure(title="Ensure AppArmor is enforcing"), failure(title="ASLR is fully enabled")]
+    built = register.build(evs, catalogue, assets, org)
+    assert len(built.risks) == 1
+    assert built.risks[0].threat.key == "config-A.8.5"
+    assert len(built.risks[0].evidence) == 2
+
+
+def test_controlwatch_component_assets_resolve(real_data):
+    from riskledger.config import AssetResolver
+
+    _, assets, _ = real_data
+    resolver = AssetResolver(assets)
+    assert resolver.resolve("web01/sshd").id == "AST-01"
+    assert resolver.resolve("web01/apache2").id == "AST-01"
+    assert resolver.resolve("nohost/sshd") is None
+
+
+def test_real_scan_checks_map_to_expected_scenarios(real_data):
+    _, _, catalogue = real_data
+    cases = {
+        "SSH root login is disabled": "credential-attack",
+        "Failed logins lock the account (pam_faillock, deny <= 5)": "credential-attack",
+        "Web root is not writable by the web server user": "persistence",
+        "Host firewall is active with default deny inbound": "command-and-control",
+        "auditd is installed": "log-tampering",
+        "Automatic security updates are enabled": "unpatched-software",
+    }
+    for title, key in cases.items():
+        assert register.match_threat(failure(title=title), catalogue).key == key, title
 
 
 def test_soa_baseline_covers_all_controls_and_links_risks(real_data):

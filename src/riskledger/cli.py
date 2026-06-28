@@ -1,6 +1,6 @@
 """Command line interface.
 
-    riskledger build                      # default inputs under data/ and examples/, outputs to reports/
+    riskledger build                      # inputs listed in data/inputs/sources.yaml, outputs to reports/
     riskledger validate FILE.json         # check a ControlWatch file against controlwatch.findings/v1
 """
 
@@ -32,27 +32,35 @@ def cmd_build(args: argparse.Namespace) -> int:
     assets = load_inventory(data / "inventory.yaml")
     catalogue = load_catalogue(data / "threat-catalogue.yaml")
 
-    evidence, warnings, files = [], [], []
+    evidence, warnings, files, findings = [], [], [], []
+
+    def add_controlwatch(path: Path, src: SourceInfo) -> None:
+        res = controlwatch.load(path, src)
+        evidence.extend(res.evidence)
+        warnings.extend(res.warnings)
+        findings.extend(res.meta["findings"])
+        origin = f"{src.repo.rsplit('/', 1)[-1]}@{src.commit[:7]} " if src.repo else ""
+        files.append(f"ControlWatch {res.meta['scan_label']} scan ({origin}{src.origin_path or path.name})")
+        sc = res.meta["score"]
+        print(f"  {'controlwatch':<15} {len(res.evidence):>3} failed checks from {path} "
+              f"({sc['passed']} passed, {sc['failed']} failed, {sc['not_applicable']} n/a)")
+
     sources_file = data / "inputs" / "sources.yaml"
     for src in _load_sources(sources_file):
         path = sources_file.parent / src.file
+        if src.type == "controlwatch":
+            if not args.controlwatch:  # --controlwatch replaces the recorded scan
+                add_controlwatch(path, src)
+            continue
         res = IMPORTERS[src.type](path, src)
         evidence += res.evidence
         warnings += res.warnings
         files.append(f"{src.name} ({src.repo.rsplit('/', 1)[-1]}@{src.commit[:7]} {src.origin_path})")
         print(f"  {src.name:<15} {len(res.evidence):>3} evidence items from {path}")
 
-    findings = []
-    for cw in args.controlwatch:
+    for cw in args.controlwatch or []:
         path = Path(cw)
-        res = controlwatch.load(path, SourceInfo(name="controlwatch", type="controlwatch", file=str(path)))
-        evidence += res.evidence
-        warnings += res.warnings
-        findings += res.meta["findings"]
-        files.append(f"ControlWatch {res.meta['scan_label']} {path.name}")
-        sc = res.meta["score"]
-        print(f"  {'controlwatch':<15} {len(res.evidence):>3} failed checks from {path} "
-              f"({sc['passed']} passed, {sc['failed']} failed, {sc['not_applicable']} n/a)")
+        add_controlwatch(path, SourceInfo(name="controlwatch", type="controlwatch", file=str(path)))
 
     built = register.build(evidence, catalogue, assets, org)
     warnings += built.warnings
@@ -105,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
     b = sub.add_parser("build", help="build the risk register, SoA and management report")
     b.add_argument("--data", default="data", help="folder with organisation, inventory, catalogue, SoA baseline")
     b.add_argument("--controlwatch", action="append", default=None,
-                   help="ControlWatch findings file (repeatable)")
+                   help="ControlWatch findings file (repeatable); replaces the scan in sources.yaml")
     b.add_argument("--out", default="reports", help="output folder")
     b.set_defaults(func=cmd_build)
 
@@ -114,8 +122,6 @@ def main(argv: list[str] | None = None) -> int:
     v.set_defaults(func=cmd_validate)
 
     args = parser.parse_args(argv)
-    if args.command == "build" and args.controlwatch is None:
-        args.controlwatch = ["examples/controlwatch-baseline.sample.json"]
     try:
         return args.func(args)
     except (ValueError, FileNotFoundError) as exc:

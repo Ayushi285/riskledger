@@ -20,5 +20,5 @@ def test_build_reproduces_committed_reports(tmp_path, capsys):
 
 
 def test_validate_command(capsys):
-    assert main(["validate", str(ROOT / "examples" / "controlwatch-baseline.sample.json")]) == 0
+    assert main(["validate", str(ROOT / "data" / "inputs" / "controlwatch" / "findings.json")]) == 0
     assert "OK" in capsys.readouterr().out

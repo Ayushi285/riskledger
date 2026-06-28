@@ -135,8 +135,9 @@ class AssetResolver:
     def resolve(self, name: str | None) -> Asset | None:
         if not name:
             return None
-        name = name.removeprefix("host:")
-        return self._index.get(name.lower())
+        name = name.removeprefix("host:").lower()
+        # ControlWatch writes assets as "host/component" (web01/sshd, web01/apache2)
+        return self._index.get(name) or self._index.get(name.split("/", 1)[0])
 
 
 # --------------------------------------------------------------------------- threat catalogue

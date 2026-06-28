@@ -4,8 +4,9 @@
 #   incidents        -> by MITRE ATT&CK technique id (techniques)
 #   control failures -> by keyword in the ControlWatch finding title (controlwatch_keywords,
 #                       case-insensitive, whole word). First matching entry in file order wins.
-#                       A failed finding that matches nothing becomes its own
-#                       "insecure configuration" risk (see register.py).
+#                       Failed findings that match nothing are grouped per asset and
+#                       primary Annex A control into an "insecure configuration" risk
+#                       (see register.py).
 #
 # Scoring knobs (all explained in docs/methodology.md)
 #   affects          CIA properties the threat harms; impact = highest asset value among them
@@ -38,7 +39,7 @@ threats:
     threat: Password guessing and spraying against remote login (SSH, RDP)
     vulnerability: Password-based remote login exposed without MFA, lockout or source restriction
     techniques: [T1110.001, T1110.003, T1078]
-    controlwatch_keywords: [sshd, PermitRootLogin, PasswordAuthentication, MaxAuthTries, faillock]
+    controlwatch_keywords: [SSH, sshd, PermitRootLogin, PasswordAuthentication, MaxAuthTries, faillock, pam_faillock, failed logins, password]
     affects: [C, I]
     annex_a: [A.5.15, A.5.17, A.8.2, A.8.5, A.8.16, A.8.20]
     mitigation:
@@ -54,7 +55,7 @@ threats:
     threat: Attacker persistence after compromise (backdoor account, sudo membership, SSH key, web shell)
     vulnerability: Privileged group and file changes are detected but not prevented or approved
     techniques: [T1136.001, T1098, T1098.004, T1505.003]
-    controlwatch_keywords: [sudoers, AIDE, integrity]
+    controlwatch_keywords: [sudoers, NOPASSWD, AIDE, integrity, web root, crontab]
     affects: [C, I]
     annex_a: [A.5.18, A.8.2, A.8.7, A.8.9, A.8.16, A.8.19, A.8.32]
     mitigation:
@@ -84,7 +85,7 @@ threats:
     threat: Tampering with or clearing of security logs to hide activity
     vulnerability: Logs can be altered by local administrators before they reach the SIEM
     techniques: [T1070.001, T1070.002]
-    controlwatch_keywords: [auditd, rsyslog, journald]
+    controlwatch_keywords: [auditd, rsyslog, journald, audit rules, log file]
     affects: [I]
     annex_a: [A.5.28, A.8.15, A.8.16, A.8.17]
     mitigation:
@@ -127,6 +128,7 @@ threats:
     threat: Scanning of internet-facing services to find exploitable weaknesses
     vulnerability: Services and version banners visible to anyone on the internet
     techniques: [T1046, T1595.002, T1595.003]
+    controlwatch_keywords: [version, directory listing]
     affects: [C]
     impact_modifier: -1
     annex_a: [A.5.7, A.8.8, A.8.16, A.8.20, A.8.21]
@@ -140,7 +142,7 @@ threats:
   - key: unnecessary-services
     threat: Exploitation of network services the business does not use
     vulnerability: Services installed and listening that are not needed for the portal
-    controlwatch_keywords: [rpcbind, avahi, telnet, xinetd, cups]
+    controlwatch_keywords: [rpcbind, avahi, telnet, xinetd, cups, unneeded, TRACE]
     affects: [C, I, A]
     avoidable: true
     avoid_action: Remove the unused packages and services from the server build
@@ -154,7 +156,7 @@ threats:
   - key: unpatched-software
     threat: Exploitation of known vulnerabilities in unpatched packages
     vulnerability: Security updates are not applied automatically
-    controlwatch_keywords: [unattended-upgrades, updates, patches]
+    controlwatch_keywords: [unattended-upgrades, security updates, updates, patches]
     affects: [C, I, A]
     annex_a: [A.8.8, A.8.19, A.8.32]
     mitigation:

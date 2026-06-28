@@ -19,7 +19,7 @@ to the business, not by the severity label a tool gives an alert.
 flowchart LR
   NW["NightWatch SOC<br/>dashboard/data.js<br/>Wazuh + Suricata alerts"] --> I
   LS["LogSentinel<br/>triage.json<br/>scored incidents"] --> I
-  CW["ControlWatch findings<br/>controlwatch.findings/v1<br/>(SAMPLE for now)"] --> V["schema validation"] --> I
+  CW["ControlWatch baseline scan<br/>controlwatch.findings/v1<br/>findings.json"] --> V["schema validation"] --> I
   I["importers<br/>Evidence records"] --> M["scenario mapping<br/>asset x threat x vulnerability"]
   INV[("inventory.yaml<br/>owners, CIA 1-5")] --> M
   CAT[("threat-catalogue.yaml<br/>ATT&CK + keywords,<br/>Annex A controls")] --> M
@@ -36,7 +36,7 @@ flowchart LR
 |---|---|---|
 | NightWatch SOC alerts | `data/inputs/nightwatch-soc/data.js` | `dashboard/data.js` in nightwatch-soc @ `2c4961e`, copied unchanged. It is the repo's committed sample export (`export_alerts.py --sample`, labelled `sample: true`), modelled on the six scripted attacks: 173 alerts (83 ATT&CK-mapped, 90 background noise), one incident `INC-2026-014`. |
 | LogSentinel incidents | `data/inputs/logsentinel/triage.json` | Produced by running LogSentinel @ `3536336` on its own bundled sample day: `uv run logsentinel analyze samples --year 2026 --json triage.json` (3,090 events, 17 alerts, 7 incidents; same incidents as its `docs/examples/triage.md`). |
-| ControlWatch findings | `examples/controlwatch-baseline.sample.json` | **Sample** written for this repo in the exact `controlwatch.findings/v1` schema (18 checks on web01). ControlWatch is still being built; drop the real file in with `--controlwatch`. |
+| ControlWatch findings | `data/inputs/controlwatch/findings.json` | `reports/baseline/findings.json` in controlwatch @ `46a50fd`, copied unchanged. Real baseline scan of the web01 lab container: 42 checks, 8 passed, 31 failed, 3 not applicable, assets written as `web01/sshd`, `web01/os`, `web01/apache2`, `web01/php`. It matches the `controlwatch.findings/v1` schema as specified. |
 | Asset inventory | `data/inventory.yaml` | 7 assets of the fictional Kestrel Analytics Ltd, each with owner and CIA values. |
 
 Provenance (repo, pinned commit, command) for every SOC input is in `data/inputs/sources.yaml`,
@@ -47,8 +47,8 @@ and each register row links back to its source records.
 ```bash
 uv sync
 uv run riskledger build                       # writes reports/
-uv run riskledger build --controlwatch path/to/real-controlwatch.json
-uv run riskledger validate examples/controlwatch-baseline.sample.json
+uv run riskledger build --controlwatch path/to/remediated/findings.json   # use another scan
+uv run riskledger validate data/inputs/controlwatch/findings.json
 uv run pytest
 ```
 
@@ -69,30 +69,30 @@ All numbers below come from `reports/run-summary.json`, produced by `uv run risk
 the inputs in this repo. A test (`tests/test_end_to_end.py`) rebuilds the reports and fails if
 they differ from the committed ones.
 
-* **41 evidence items** (14 NightWatch SOC alert groups, 17 LogSentinel alerts, 10 failed ControlWatch
-  checks) became **13 risks**: 7 from incidents only, 3 from control failures only, 3 from both.
+* **62 evidence items** (14 NightWatch SOC alert groups, 17 LogSentinel alerts, 31 failed ControlWatch
+  checks) became **18 risks**: 5 from incidents only, 8 from control failures only, 5 from both.
   No evidence was left unmapped.
-* **Inherent:** 7 Critical, 4 High, 2 Medium, 0 Low, so **11 high or critical**.
-* **Target residual after planned treatment:** 0 Critical, 0 High, 9 Medium, 4 Low, so **0 high or
-  critical**, and all 13 within appetite (score 9 or lower). Total risk score 213 → 85.
-* **Treatment:** 11 mitigate (1 of them with transfer to cyber insurance as a secondary option),
-  1 avoid (remove unused rpcbind/avahi services), 1 accept (reconnaissance scanning, Medium 9).
+* **Inherent:** 7 Critical, 8 High, 3 Medium, 0 Low, so **15 high or critical**.
+* **Target residual after planned treatment:** 0 Critical, 0 High, 12 Medium, 6 Low, so **0 high or
+  critical**, and all 18 within appetite (score 9 or lower). Total risk score 280 → 117.
+* **Treatment:** 17 mitigate (1 of them with transfer to cyber insurance as a secondary option),
+  1 avoid (disable the HTTP TRACE method and unneeded Apache modules), 0 accept.
 * **Statement of Applicability:** 93 controls, **89 applicable, 4 not applicable** (A.7.6, A.7.11,
-  A.7.12, A.8.30), 28 selected to treat at least one risk. Applicable controls: 54 implemented,
-  31 partially implemented, 2 planned, 2 not implemented.
+  A.7.12, A.8.30), 30 selected to treat at least one risk. Applicable controls: 50 implemented,
+  35 partially implemented, 2 planned, 2 not implemented.
 
 Top 5 by inherent risk:
 
 | Risk | Asset | Threat | Inherent | Treatment | Target residual |
 |---|---|---|---|---|---|
-| RISK-010 | web01 web server | Web application exploitation (SQLi, path traversal) | 5 x 5 = 25 Critical | mitigate + transfer | 2 x 4 = 8 Medium |
-| RISK-013 | DC01 domain controller | Password guessing against remote login (RDP) | 4 x 5 = 20 Critical | mitigate | 1 x 5 = 5 Medium |
+| RISK-015 | web01 web server | Web application exploitation (SQLi, path traversal) | 5 x 5 = 25 Critical | mitigate + transfer | 2 x 4 = 8 Medium |
+| RISK-018 | DC01 domain controller | Password guessing against remote login (RDP) | 4 x 5 = 20 Critical | mitigate | 1 x 5 = 5 Medium |
 | RISK-001 | web01 web server | Command-and-control traffic | 5 x 4 = 20 Critical | mitigate | 2 x 4 = 8 Medium |
-| RISK-003 | web01 web server | Password guessing against SSH | 5 x 4 = 20 Critical | mitigate | 2 x 4 = 8 Medium |
-| RISK-004 | web01 web server | Security log tampering | 5 x 4 = 20 Critical | mitigate | 3 x 3 = 9 Medium |
+| RISK-008 | web01 web server | Password guessing against SSH | 5 x 4 = 20 Critical | mitigate | 2 x 4 = 8 Medium |
+| RISK-009 | web01 web server | Security log tampering | 5 x 4 = 20 Critical | mitigate | 3 x 3 = 9 Medium |
 
 **Risk vs severity, in one example.** LogSentinel ranked the RDP brute force against DC01 sixth of
-its seven incidents (MEDIUM, score 6). RiskLedger puts it second (RISK-013, Critical 20) because
+its seven incidents (MEDIUM, score 6). RiskLedger puts it second (RISK-018, Critical 20) because
 the target is the domain controller (CIA 5/5/5). Same alert, different priority once the asset
 is taken into account.
 
@@ -129,10 +129,10 @@ src/riskledger/
   reports.py            CSV, HTML, Markdown, JSON outputs
   cli.py
 data/                   organisation, inventory, threat catalogue, SoA baseline, SOC inputs
-examples/               controlwatch-baseline.sample.json
 docs/methodology.md
 reports/                generated outputs (committed)
 tests/                  scoring, treatment, schema validation, SoA, end-to-end
+  fixtures/             hand-written ControlWatch sample used only by the schema tests
 ```
 
 ## Limitations
@@ -142,9 +142,11 @@ tests/                  scoring, treatment, schema validation, SoA, end-to-end
 * **Lab data.** The NightWatch SOC export is the repo's labelled sample data, and the LogSentinel
   incidents come from its synthetic sample day. The two labs are treated as telemetry from the
   same environment (both call the web server `web01`).
-* **Sample ControlWatch input** until the real ControlWatch scan is plugged in. Its `cis_ref`
-  values are best-effort references to the CIS Ubuntu 24.04 benchmark and should be taken from
-  the real tool's output; two checks are marked as non-CIS hardening items.
+* **One host scanned.** ControlWatch covers web01 only, so failed controls on the other assets
+  (DC01, WS-07, bastion) are not visible yet. Its checks reference CIS benchmark sections, not
+  individual CIS recommendation numbers.
+* **ControlWatch mapping is by keyword.** Failed checks that match no catalogue threat are grouped
+  per asset and primary Annex A control into an "insecure configuration" risk (6 such risks here).
 * **Residual scores are targets.** They assume the planned treatment is implemented, and the
   control-effect estimates in the catalogue are coarse. A `remediated` ControlWatch scan is the
   intended way to check them.

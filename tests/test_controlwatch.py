@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from conftest import SAMPLE
+from conftest import REAL_SCAN, SAMPLE
 from riskledger.importers import SourceInfo
 from riskledger.importers.controlwatch import ControlWatchError, load, percent_note, validate
 
@@ -82,3 +82,12 @@ def test_load_raises_on_invalid_file(tmp_path, doc):
     bad.write_text(json.dumps(doc))
     with pytest.raises(ControlWatchError):
         load(bad, SourceInfo("cw", "controlwatch", str(bad)))
+
+
+def test_real_controlwatch_scan_is_valid():
+    doc = json.loads(REAL_SCAN.read_text())
+    assert validate(doc) == []
+    res = load(REAL_SCAN, SourceInfo("controlwatch", "controlwatch", str(REAL_SCAN)))
+    assert res.meta["sample"] is False
+    assert (res.meta["score"]["passed"], res.meta["score"]["failed"], res.meta["score"]["not_applicable"]) == (8, 31, 3)
+    assert len(res.evidence) == 31

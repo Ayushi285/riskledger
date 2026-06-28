@@ -7,7 +7,8 @@ from riskledger.models import Asset, Evidence, Mitigation, Threat, Transfer
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
-SAMPLE = ROOT / "examples" / "controlwatch-baseline.sample.json"
+SAMPLE = ROOT / "tests" / "fixtures" / "controlwatch-baseline.sample.json"
+REAL_SCAN = DATA / "inputs" / "controlwatch" / "findings.json"
 
 
 @pytest.fixture

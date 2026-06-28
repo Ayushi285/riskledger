@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass, field
 
 from . import scoring
-from .config import AssetResolver, Organisation
+from .config import AssetResolver, Organisation, load_annex_a
 from .models import Asset, Evidence, Mitigation, Risk, Threat
 
 
@@ -27,15 +27,20 @@ def match_threat(ev: Evidence, catalogue: list[Threat]) -> Threat | None:
     return next((t for t in catalogue if any(_keyword_hit(k, ev.title) for k in t.controlwatch_keywords)), None)
 
 
-def config_threat(ev: Evidence) -> Threat:
-    """Fallback scenario for a failed control that no catalogue entry covers."""
+def config_threat(control: str, control_name: str, evs: list[Evidence]) -> Threat:
+    """Fallback scenario for failed checks that no catalogue entry covers.
+
+    Unmatched failures are grouped per asset and per primary Annex A control (the first
+    control the check names), so a register gets one "network hardening" risk instead of
+    one risk per sysctl setting.
+    """
     return Threat(
-        key=f"config-{ev.check_id}",
-        threat="Exploitation of an insecure configuration",
-        vulnerability=f"{ev.title}: not met ({ev.ref})",
+        key=f"config-{control}",
+        threat=f"Exploitation of insecure configuration ({control} {control_name})",
+        vulnerability="Failed checks: " + "; ".join(f"{e.check_id} {e.title}" for e in evs),
         affects=("C", "I", "A"),
-        annex_a=ev.controls,
-        mitigation=Mitigation(actions=(ev.remediation,), likelihood_reduction=2, cost="low"),
+        annex_a=tuple(sorted({c for e in evs for c in e.controls})),
+        mitigation=Mitigation(actions=(), likelihood_reduction=2, cost="low"),
     )
 
 
@@ -60,6 +65,7 @@ def build(
     resolver = AssetResolver(assets)
     result = BuildResult(risks=[])
     grouped: dict[tuple[str, str], tuple[Asset, Threat, list[Evidence]]] = {}
+    unmatched: dict[tuple[str, str], tuple[Asset, list[Evidence]]] = {}
 
     for ev in evidence:
         asset = resolve_asset(ev, resolver)
@@ -70,13 +76,20 @@ def build(
         threat = match_threat(ev, catalogue)
         if threat is None:
             if ev.kind == "control_failure":
-                threat = config_threat(ev)
+                control = ev.controls[0] if ev.controls else "A.8.9"
+                unmatched.setdefault((asset.id, control), (asset, []))[1].append(ev)
+                continue
             else:
                 result.unmapped.append(ev)
                 result.warnings.append(f"no catalogue threat for technique {ev.technique} ({ev.ref})")
                 continue
         key = (asset.id, threat.key)
         grouped.setdefault(key, (asset, threat, []))[2].append(ev)
+
+    names = {c.id: c.name for c in load_annex_a()}
+    for (asset_id, control), (asset, evs) in unmatched.items():
+        threat = config_threat(control, names.get(control, ""), evs)
+        grouped[(asset_id, threat.key)] = (asset, threat, evs)
 
     appetite = org.appetite
     for n, key in enumerate(sorted(grouped), start=1):

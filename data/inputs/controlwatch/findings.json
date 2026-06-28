@@ -1,0 +1,930 @@
+{
+  "schema": "controlwatch.findings/v1",
+  "generated_at": "2026-12-02T16:19:23+00:00",
+  "host": "web01",
+  "benchmark": "ControlWatch Linux baseline v0.1 (CIS-style; references CIS Ubuntu Linux 24.04 LTS and CIS Apache HTTP Server 2.4 benchmark sections)",
+  "scan_label": "baseline",
+  "score": {
+    "passed": 8,
+    "failed": 31,
+    "not_applicable": 3,
+    "total": 42,
+    "percent": 20.5
+  },
+  "findings": [
+    {
+      "check_id": "CW-001",
+      "title": "SSH root login is disabled",
+      "cis_ref": "CIS Ubuntu 24.04 §5.1 (SSH Server)",
+      "result": "failed",
+      "severity": "high",
+      "asset": "web01/sshd",
+      "rationale": "Direct root login removes accountability (no named user in the logs) and gives a brute force attacker a known, fully privileged account name to target.",
+      "remediation": "Set `PermitRootLogin no` in /etc/ssh/sshd_config.d/ and reload sshd. Admins log in as themselves and use sudo.",
+      "evidence": {
+        "command": "sshd -T 2>/dev/null | grep -i '^permitrootlogin '",
+        "output": "permitrootlogin yes\n[evaluation] output does not match /^permitrootlogin no$/",
+        "collected_at": "2026-12-02T16:19:20+00:00"
+      },
+      "iso27001": [
+        "A.8.2",
+        "A.8.5"
+      ],
+      "nist_csf": [
+        "PR.AA-05",
+        "PR.AA-03"
+      ]
+    },
+    {
+      "check_id": "CW-002",
+      "title": "SSH password authentication is disabled (keys only)",
+      "cis_ref": "CIS Ubuntu 24.04 §5.1 (SSH Server)",
+      "result": "failed",
+      "severity": "high",
+      "asset": "web01/sshd",
+      "rationale": "Password logins are what made the nightwatch-soc brute force scenario (hydra against `deploy`) possible. Key-based authentication removes the guessable secret.",
+      "remediation": "Set `PasswordAuthentication no` (and `KbdInteractiveAuthentication no`) after distributing SSH keys to admins.",
+      "evidence": {
+        "command": "sshd -T 2>/dev/null | grep -i '^passwordauthentication '",
+        "output": "passwordauthentication yes\n[evaluation] output does not match /^passwordauthentication no$/",
+        "collected_at": "2026-12-02T16:19:20+00:00"
+      },
+      "iso27001": [
+        "A.8.5",
+        "A.5.17"
+      ],
+      "nist_csf": [
+        "PR.AA-03",
+        "PR.AA-01"
+      ]
+    },
+    {
+      "check_id": "CW-003",
+      "title": "SSH does not permit empty passwords",
+      "cis_ref": "CIS Ubuntu 24.04 §5.1 (SSH Server)",
+      "result": "passed",
+      "severity": "high",
+      "asset": "web01/sshd",
+      "rationale": "An account with an empty password must never be reachable over the network.",
+      "remediation": "Set `PermitEmptyPasswords no`.",
+      "evidence": {
+        "command": "sshd -T 2>/dev/null | grep -i '^permitemptypasswords '",
+        "output": "permitemptypasswords no",
+        "collected_at": "2026-12-02T16:19:20+00:00"
+      },
+      "iso27001": [
+        "A.5.17",
+        "A.8.5"
+      ],
+      "nist_csf": [
+        "PR.AA-01",
+        "PR.AA-03"
+      ]
+    },
+    {
+      "check_id": "CW-004",
+      "title": "SSH MaxAuthTries is 4 or less",
+      "cis_ref": "CIS Ubuntu 24.04 §5.1 (SSH Server)",
+      "result": "failed",
+      "severity": "medium",
+      "asset": "web01/sshd",
+      "rationale": "Limiting attempts per connection slows online password guessing and makes it noisier in the logs.",
+      "remediation": "Set `MaxAuthTries 4`.",
+      "evidence": {
+        "command": "sshd -T 2>/dev/null | grep -i '^maxauthtries '",
+        "output": "maxauthtries 6\n[evaluation] 6 > maximum 4",
+        "collected_at": "2026-12-02T16:19:20+00:00"
+      },
+      "iso27001": [
+        "A.8.5"
+      ],
+      "nist_csf": [
+        "PR.AA-03"
+      ]
+    },
+    {
+      "check_id": "CW-005",
+      "title": "SSH idle sessions are timed out",
+      "cis_ref": "CIS Ubuntu 24.04 §5.1 (SSH Server)",
+      "result": "failed",
+      "severity": "medium",
+      "asset": "web01/sshd",
+      "rationale": "Unattended sessions are an easy takeover path. ClientAliveInterval > 0 with a small ClientAliveCountMax drops dead or idle sessions.",
+      "remediation": "Set `ClientAliveInterval 300` and `ClientAliveCountMax 3`.",
+      "evidence": {
+        "command": "sshd -T 2>/dev/null | grep -E '^clientalive(interval|countmax) '",
+        "output": "clientaliveinterval 0\nclientalivecountmax 3\n[evaluation] output does not match /^clientaliveinterval [1-9][0-9]*$/",
+        "collected_at": "2026-12-02T16:19:20+00:00"
+      },
+      "iso27001": [
+        "A.8.5"
+      ],
+      "nist_csf": [
+        "PR.AA-03"
+      ]
+    },
+    {
+      "check_id": "CW-006",
+      "title": "SSH login banner is configured",
+      "cis_ref": "CIS Ubuntu 24.04 §5.1 (SSH Server)",
+      "result": "failed",
+      "severity": "low",
+      "asset": "web01/sshd",
+      "rationale": "A pre-login notice states that only authorised use is allowed, which supports acceptable use policy and later legal action.",
+      "remediation": "Write an authorised-use notice to /etc/issue.net and set `Banner /etc/issue.net`.",
+      "evidence": {
+        "command": "sshd -T 2>/dev/null | grep -i '^banner '",
+        "output": "banner none\n[evaluation] output does not match /^banner //; output matches forbidden /^banner none$/",
+        "collected_at": "2026-12-02T16:19:20+00:00"
+      },
+      "iso27001": [
+        "A.8.5",
+        "A.5.10"
+      ],
+      "nist_csf": [
+        "PR.AA-03"
+      ]
+    },
+    {
+      "check_id": "CW-007",
+      "title": "SSH X11 forwarding is disabled",
+      "cis_ref": "CIS Ubuntu 24.04 §5.1 (SSH Server)",
+      "result": "failed",
+      "severity": "low",
+      "asset": "web01/sshd",
+      "rationale": "A web server has no use for X11; forwarding widens the attack surface of every SSH session.",
+      "remediation": "Set `X11Forwarding no`.",
+      "evidence": {
+        "command": "sshd -T 2>/dev/null | grep -i '^x11forwarding '",
+        "output": "x11forwarding yes\n[evaluation] output does not match /^x11forwarding no$/",
+        "collected_at": "2026-12-02T16:19:20+00:00"
+      },
+      "iso27001": [
+        "A.8.9"
+      ],
+      "nist_csf": [
+        "PR.PS-01"
+      ]
+    },
+    {
+      "check_id": "CW-008",
+      "title": "sshd_config is owned by root and not readable by others",
+      "cis_ref": "CIS Ubuntu 24.04 §5.1 (SSH Server)",
+      "result": "failed",
+      "severity": "medium",
+      "asset": "web01/sshd",
+      "rationale": "The SSH server configuration is security relevant; only root should read or change it.",
+      "remediation": "`chown root:root /etc/ssh/sshd_config && chmod 600 /etc/ssh/sshd_config`",
+      "evidence": {
+        "command": "stat -c '%a %U %G' /etc/ssh/sshd_config",
+        "output": "644 root root\n[evaluation] output does not match /^[0-6]00 root root$/",
+        "collected_at": "2026-12-02T16:19:21+00:00"
+      },
+      "iso27001": [
+        "A.8.9",
+        "A.8.3"
+      ],
+      "nist_csf": [
+        "PR.PS-01",
+        "PR.DS-01"
+      ]
+    },
+    {
+      "check_id": "CW-009",
+      "title": "Password maximum age is 365 days or less",
+      "cis_ref": "CIS Ubuntu 24.04 §5.4 (User Accounts and Environment)",
+      "result": "failed",
+      "severity": "medium",
+      "asset": "web01/os",
+      "rationale": "Ubuntu ships PASS_MAX_DAYS 99999, so a leaked password stays valid indefinitely.",
+      "remediation": "Set `PASS_MAX_DAYS 365` in /etc/login.defs and apply to existing users with `chage --maxdays 365 <user>`.",
+      "evidence": {
+        "command": "grep -E '^\\s*PASS_MAX_DAYS' /etc/login.defs",
+        "output": "PASS_MAX_DAYS\t99999\n[evaluation] 99999 > maximum 365",
+        "collected_at": "2026-12-02T16:19:21+00:00"
+      },
+      "iso27001": [
+        "A.5.17"
+      ],
+      "nist_csf": [
+        "PR.AA-01"
+      ]
+    },
+    {
+      "check_id": "CW-010",
+      "title": "Password complexity is enforced (pam_pwquality, minlen >= 14)",
+      "cis_ref": "CIS Ubuntu 24.04 §5.3 (Pluggable Authentication Modules)",
+      "result": "failed",
+      "severity": "high",
+      "asset": "web01/os",
+      "rationale": "The nightwatch-soc victim user `deploy` had the password `summer2024`. A quality check at password change time rejects passwords like that.",
+      "remediation": "Install `libpam-pwquality` and set `minlen = 14` in /etc/security/pwquality.conf.",
+      "evidence": {
+        "command": "grep -E '^\\s*password.*pam_pwquality\\.so' /etc/pam.d/common-password; grep -hsE '^\\s*minlen' /etc/security/pwquality.conf /etc/security/pwquality.conf.d/*.conf",
+        "output": "(no output, exit code 2)\n[evaluation] output does not match /pam_pwquality\\.so/; output does not match /^\\s*minlen\\s*=\\s*(1[4-9]|[2-9][0-9])\\s*$/",
+        "collected_at": "2026-12-02T16:19:21+00:00"
+      },
+      "iso27001": [
+        "A.5.17"
+      ],
+      "nist_csf": [
+        "PR.AA-01"
+      ]
+    },
+    {
+      "check_id": "CW-011",
+      "title": "Failed logins lock the account (pam_faillock, deny <= 5)",
+      "cis_ref": "CIS Ubuntu 24.04 §5.3 (Pluggable Authentication Modules)",
+      "result": "failed",
+      "severity": "high",
+      "asset": "web01/os",
+      "rationale": "Temporary lockout after a few failures stops online password guessing against local accounts.",
+      "remediation": "Enable pam_faillock via a pam-auth-update profile and set `deny = 5`, `unlock_time = 900` in /etc/security/faillock.conf.",
+      "evidence": {
+        "command": "grep -E 'pam_faillock\\.so' /etc/pam.d/common-auth; grep -hsE '^\\s*deny\\s*=' /etc/security/faillock.conf",
+        "output": "(no output, exit code 1)\n[evaluation] output does not match /pam_faillock\\.so\\s+preauth/; output does not match /pam_faillock\\.so\\s+authfail/; output does not match /^\\s*deny\\s*=\\s*[1-5]\\s*$/",
+        "collected_at": "2026-12-02T16:19:21+00:00"
+      },
+      "iso27001": [
+        "A.8.5"
+      ],
+      "nist_csf": [
+        "PR.AA-03"
+      ]
+    },
+    {
+      "check_id": "CW-012",
+      "title": "No account has an empty password",
+      "cis_ref": "CIS Ubuntu 24.04 §7.2 (Local User and Group Settings)",
+      "result": "passed",
+      "severity": "critical",
+      "asset": "web01/os",
+      "rationale": "An empty password field lets anyone log in as that account wherever password login is allowed.",
+      "remediation": "Lock the account (`passwd -l <user>`) or set a password, and find out why it was empty.",
+      "evidence": {
+        "command": "awk -F: '($2 == \"\") {print $1}' /etc/shadow",
+        "output": "(no output, exit code 0)",
+        "collected_at": "2026-12-02T16:19:21+00:00"
+      },
+      "iso27001": [
+        "A.5.17"
+      ],
+      "nist_csf": [
+        "PR.AA-01"
+      ]
+    },
+    {
+      "check_id": "CW-013",
+      "title": "root is the only account with UID 0",
+      "cis_ref": "CIS Ubuntu 24.04 §7.2 (Local User and Group Settings)",
+      "result": "passed",
+      "severity": "critical",
+      "asset": "web01/os",
+      "rationale": "A second UID 0 account is a classic persistence trick and bypasses sudo logging entirely.",
+      "remediation": "Remove or renumber any other UID 0 account and treat it as a possible compromise.",
+      "evidence": {
+        "command": "awk -F: '($3 == 0) {print $1}' /etc/passwd",
+        "output": "root",
+        "collected_at": "2026-12-02T16:19:21+00:00"
+      },
+      "iso27001": [
+        "A.8.2",
+        "A.5.18"
+      ],
+      "nist_csf": [
+        "PR.AA-05"
+      ]
+    },
+    {
+      "check_id": "CW-014",
+      "title": "Default umask is 027 or stricter",
+      "cis_ref": "CIS Ubuntu 24.04 §5.4 (User Accounts and Environment)",
+      "result": "failed",
+      "severity": "low",
+      "asset": "web01/os",
+      "rationale": "With the default 022, every new file a user creates is readable by all other local users.",
+      "remediation": "Set `UMASK 027` in /etc/login.defs.",
+      "evidence": {
+        "command": "grep -E '^\\s*UMASK' /etc/login.defs",
+        "output": "UMASK\t\t022\n[evaluation] output does not match /^\\s*UMASK\\s+0?(027|077)\\s*$/",
+        "collected_at": "2026-12-02T16:19:21+00:00"
+      },
+      "iso27001": [
+        "A.8.3"
+      ],
+      "nist_csf": [
+        "PR.DS-01"
+      ]
+    },
+    {
+      "check_id": "CW-015",
+      "title": "sudo writes its own log file",
+      "cis_ref": "CIS Ubuntu 24.04 §5.2 (Privilege Escalation)",
+      "result": "failed",
+      "severity": "medium",
+      "asset": "web01/os",
+      "rationale": "A dedicated sudo log gives an audit trail of privileged commands that survives syslog filtering.",
+      "remediation": "Add `Defaults logfile=\"/var/log/sudo.log\"` in a file under /etc/sudoers.d/ (edit with visudo).",
+      "evidence": {
+        "command": "grep -rhsE '^\\s*Defaults\\s+.*logfile=' /etc/sudoers /etc/sudoers.d/",
+        "output": "(no output, exit code 1)\n[evaluation] output does not match /logfile=/",
+        "collected_at": "2026-12-02T16:19:21+00:00"
+      },
+      "iso27001": [
+        "A.8.15",
+        "A.8.2"
+      ],
+      "nist_csf": [
+        "PR.PS-04",
+        "DE.CM-03"
+      ]
+    },
+    {
+      "check_id": "CW-016",
+      "title": "No sudo rule grants NOPASSWD",
+      "cis_ref": "CIS Ubuntu 24.04 §5.2 (Privilege Escalation)",
+      "result": "failed",
+      "severity": "high",
+      "asset": "web01/os",
+      "rationale": "NOPASSWD means anyone who gets a shell as that user is root immediately, with no second factor of knowledge.",
+      "remediation": "Remove NOPASSWD from sudoers rules. If automation needs it, scope it to one command, not ALL.",
+      "evidence": {
+        "command": "grep -rhsE '^[^#]*NOPASSWD' /etc/sudoers /etc/sudoers.d/",
+        "output": "deploy ALL=(ALL) NOPASSWD:ALL\n[evaluation] expected no output",
+        "collected_at": "2026-12-02T16:19:21+00:00"
+      },
+      "iso27001": [
+        "A.8.2",
+        "A.8.5"
+      ],
+      "nist_csf": [
+        "PR.AA-05",
+        "PR.AA-03"
+      ]
+    },
+    {
+      "check_id": "CW-017",
+      "title": "/etc/shadow is 640 (or stricter) and owned by root:shadow",
+      "cis_ref": "CIS Ubuntu 24.04 §7.1 (System File Permissions)",
+      "result": "failed",
+      "severity": "high",
+      "asset": "web01/os",
+      "rationale": "/etc/shadow holds the password hashes. World read access allows offline cracking by any local user, including www-data after a web shell.",
+      "remediation": "`chown root:shadow /etc/shadow && chmod 640 /etc/shadow`",
+      "evidence": {
+        "command": "stat -c '%a %U %G' /etc/shadow",
+        "output": "644 root shadow\n[evaluation] output does not match /^(640|600|400|0) root (shadow|root)$/",
+        "collected_at": "2026-12-02T16:19:21+00:00"
+      },
+      "iso27001": [
+        "A.5.17",
+        "A.8.3"
+      ],
+      "nist_csf": [
+        "PR.AA-01",
+        "PR.DS-01"
+      ]
+    },
+    {
+      "check_id": "CW-018",
+      "title": "/etc/crontab is owned by root and not accessible to others",
+      "cis_ref": "CIS Ubuntu 24.04 §2.4 (Job Schedulers)",
+      "result": "failed",
+      "severity": "medium",
+      "asset": "web01/os",
+      "rationale": "Cron is a common persistence mechanism. Restricting who can read the schedule makes it harder to find and abuse jobs that run as root.",
+      "remediation": "`chown root:root /etc/crontab && chmod 600 /etc/crontab` (and `chmod og-rwx` on /etc/cron.d, cron.daily, cron.hourly, cron.weekly, cron.monthly).",
+      "evidence": {
+        "command": "stat -c '%a %U %G' /etc/crontab",
+        "output": "644 root root\n[evaluation] output does not match /^[0-6]00 root root$/",
+        "collected_at": "2026-12-02T16:19:21+00:00"
+      },
+      "iso27001": [
+        "A.8.3",
+        "A.8.9"
+      ],
+      "nist_csf": [
+        "PR.DS-01",
+        "PR.PS-01"
+      ]
+    },
+    {
+      "check_id": "CW-019",
+      "title": "Web root is not writable by the web server user",
+      "cis_ref": "CIS Apache 2.4 §3 (Minimize permissions and ownership)",
+      "result": "failed",
+      "severity": "high",
+      "asset": "web01/apache2",
+      "rationale": "If www-data can write to /var/www/html, any code execution bug in the PHP app becomes a persistent web shell (nightwatch-soc scenario 04, detected there by Wazuh rule 100105). This check is the preventive control for that detection.",
+      "remediation": "`chown -R root:root /var/www/html`, directories 755, files 644. Keep writable data (e.g. the SQLite DB) outside the web root.",
+      "evidence": {
+        "command": "find /var/www/html \\( -user www-data -o \\( -group www-data -perm -g+w \\) -o -perm -o+w \\) -print 2>/dev/null | head -20",
+        "output": "/var/www/html\n/var/www/html/index.php\n/var/www/html/docs\n/var/www/html/docs/shipping.txt\n[evaluation] expected no output",
+        "collected_at": "2026-12-02T16:19:21+00:00"
+      },
+      "iso27001": [
+        "A.8.3",
+        "A.8.19"
+      ],
+      "nist_csf": [
+        "PR.DS-01",
+        "PR.PS-05"
+      ]
+    },
+    {
+      "check_id": "CW-020",
+      "title": "/tmp has the sticky bit set",
+      "cis_ref": "CIS Ubuntu 24.04 §7.1 (System File Permissions)",
+      "result": "passed",
+      "severity": "medium",
+      "asset": "web01/os",
+      "rationale": "Without the sticky bit any user can delete or replace other users' files in a shared directory.",
+      "remediation": "`chmod 1777 /tmp`",
+      "evidence": {
+        "command": "stat -c '%a' /tmp",
+        "output": "1777",
+        "collected_at": "2026-12-02T16:19:21+00:00"
+      },
+      "iso27001": [
+        "A.8.3"
+      ],
+      "nist_csf": [
+        "PR.DS-01"
+      ]
+    },
+    {
+      "check_id": "CW-021",
+      "title": "rsyslog is running",
+      "cis_ref": "CIS Ubuntu 24.04 §6 (Logging and Auditing)",
+      "result": "passed",
+      "severity": "high",
+      "asset": "web01/os",
+      "rationale": "The Wazuh agent in nightwatch-soc reads /var/log/auth.log. If the syslog daemon is not running, those detections go silent.",
+      "remediation": "Install rsyslog and enable it (`systemctl enable --now rsyslog`).",
+      "evidence": {
+        "command": "pgrep -a rsyslogd",
+        "output": "9 rsyslogd",
+        "collected_at": "2026-12-02T16:19:21+00:00"
+      },
+      "iso27001": [
+        "A.8.15"
+      ],
+      "nist_csf": [
+        "PR.PS-04"
+      ]
+    },
+    {
+      "check_id": "CW-022",
+      "title": "Authentication events are logged to a file",
+      "cis_ref": "CIS Ubuntu 24.04 §6 (Logging and Auditing)",
+      "result": "passed",
+      "severity": "medium",
+      "asset": "web01/os",
+      "rationale": "auth and authpriv facility messages (SSH logins, sudo, su) are the main input for brute force and privilege escalation detection.",
+      "remediation": "Add `auth,authpriv.* /var/log/auth.log` to an rsyslog rules file and restart rsyslog.",
+      "evidence": {
+        "command": "grep -rhsE '^\\s*auth,authpriv\\.\\*' /etc/rsyslog.conf /etc/rsyslog.d/",
+        "output": "auth,authpriv.*\t\t\t/var/log/auth.log",
+        "collected_at": "2026-12-02T16:19:21+00:00"
+      },
+      "iso27001": [
+        "A.8.15"
+      ],
+      "nist_csf": [
+        "PR.PS-04",
+        "DE.CM-03"
+      ]
+    },
+    {
+      "check_id": "CW-023",
+      "title": "auditd is installed",
+      "cis_ref": "CIS Ubuntu 24.04 §6 (Logging and Auditing)",
+      "result": "failed",
+      "severity": "medium",
+      "asset": "web01/os",
+      "rationale": "The Linux audit framework records security events (file writes, privilege use) at kernel level, which syslog cannot do.",
+      "remediation": "`apt-get install auditd audispd-plugins`",
+      "evidence": {
+        "command": "dpkg-query -W -f='${Package} ${Status}\\n' auditd 2>&1",
+        "output": "dpkg-query: no packages found matching auditd\n[evaluation] output does not match /^auditd install ok installed$/",
+        "collected_at": "2026-12-02T16:19:21+00:00"
+      },
+      "iso27001": [
+        "A.8.15",
+        "A.8.16"
+      ],
+      "nist_csf": [
+        "PR.PS-04",
+        "DE.CM-09"
+      ]
+    },
+    {
+      "check_id": "CW-024",
+      "title": "Audit rules watch identity files and sudoers",
+      "cis_ref": "CIS Ubuntu 24.04 §6 (Logging and Auditing)",
+      "result": "failed",
+      "severity": "medium",
+      "asset": "web01/os",
+      "rationale": "Changes to passwd, shadow, group and sudoers are how backdoor accounts are created (nightwatch-soc scenario 04).",
+      "remediation": "Add `-w /etc/passwd -p wa -k identity` (and shadow, group, gshadow, sudoers, sudoers.d) to /etc/audit/rules.d/ and load with `augenrules --load`.",
+      "evidence": {
+        "command": "grep -hsE '^-w /etc/(passwd|shadow|group|gshadow|sudoers)' /etc/audit/rules.d/*.rules",
+        "output": "(no output, exit code 2)\n[evaluation] output does not match /^-w /etc/passwd /; output does not match /^-w /etc/shadow /; output does not match /^-w /etc/group /; output does not match /^-w /etc/sudoers /",
+        "collected_at": "2026-12-02T16:19:21+00:00"
+      },
+      "iso27001": [
+        "A.8.15",
+        "A.8.16"
+      ],
+      "nist_csf": [
+        "DE.CM-03",
+        "DE.CM-09"
+      ]
+    },
+    {
+      "check_id": "CW-025",
+      "title": "Audit rules watch the web root for writes",
+      "cis_ref": "CIS Apache 2.4 §6 (Operations - Logging, Monitoring and Maintenance)",
+      "result": "failed",
+      "severity": "low",
+      "asset": "web01/apache2",
+      "rationale": "A kernel audit record of who wrote a file under /var/www/html complements the Wazuh FIM alert for new PHP files.",
+      "remediation": "Add `-w /var/www/html -p wa -k webroot` to /etc/audit/rules.d/.",
+      "evidence": {
+        "command": "grep -hsE '^-w /var/www/html' /etc/audit/rules.d/*.rules",
+        "output": "(no output, exit code 2)\n[evaluation] output does not match /^-w /var/www/html\\S* -p \\S*w/",
+        "collected_at": "2026-12-02T16:19:22+00:00"
+      },
+      "iso27001": [
+        "A.8.16"
+      ],
+      "nist_csf": [
+        "DE.CM-09"
+      ]
+    },
+    {
+      "check_id": "CW-026",
+      "title": "auditd is running",
+      "cis_ref": "CIS Ubuntu 24.04 §6 (Logging and Auditing)",
+      "result": "not_applicable",
+      "severity": "medium",
+      "asset": "web01/os",
+      "rationale": "Installed rules do nothing unless the audit daemon is running and the kernel audit subsystem is available.",
+      "remediation": "`systemctl enable --now auditd`",
+      "evidence": {
+        "command": "[ ! -f /.dockerenv ] && ! grep -qsa 'container=' /proc/1/environ",
+        "output": "(applies_if exited 1) Target is a container. The kernel audit subsystem belongs to the container host, so auditd cannot run inside it.",
+        "collected_at": "2026-12-02T16:19:22+00:00"
+      },
+      "iso27001": [
+        "A.8.15",
+        "A.8.16"
+      ],
+      "nist_csf": [
+        "DE.CM-09"
+      ]
+    },
+    {
+      "check_id": "CW-027",
+      "title": "Time synchronisation is active",
+      "cis_ref": "CIS Ubuntu 24.04 §2.3 (Time Synchronization)",
+      "result": "not_applicable",
+      "severity": "medium",
+      "asset": "web01/os",
+      "rationale": "Correlating events across hosts in a SIEM only works if all clocks agree.",
+      "remediation": "Enable systemd-timesyncd or chrony and point it at an approved time source.",
+      "evidence": {
+        "command": "[ ! -f /.dockerenv ] && ! grep -qsa 'container=' /proc/1/environ",
+        "output": "(applies_if exited 1) Target is a container. It uses the host kernel clock and cannot set the time itself.",
+        "collected_at": "2026-12-02T16:19:22+00:00"
+      },
+      "iso27001": [
+        "A.8.17"
+      ],
+      "nist_csf": [
+        "PR.PS-04"
+      ]
+    },
+    {
+      "check_id": "CW-028",
+      "title": "Legacy cleartext and unneeded network services are not installed",
+      "cis_ref": "CIS Ubuntu 24.04 §2.1 (Server Services)",
+      "result": "passed",
+      "severity": "high",
+      "asset": "web01/os",
+      "rationale": "telnet, FTP, TFTP, rsh and NIS send credentials in clear text and have no place on a web server.",
+      "remediation": "`apt-get purge <package>` for anything listed.",
+      "evidence": {
+        "command": "dpkg-query -W -f='${Package} ${Status}\\n' telnetd inetutils-telnetd vsftpd tftpd-hpa rsh-server nis xinetd openbsd-inetd 2>/dev/null | grep 'install ok installed' || true",
+        "output": "(no output, exit code 0)",
+        "collected_at": "2026-12-02T16:19:22+00:00"
+      },
+      "iso27001": [
+        "A.8.21",
+        "A.8.9"
+      ],
+      "nist_csf": [
+        "PR.PS-02"
+      ]
+    },
+    {
+      "check_id": "CW-029",
+      "title": "Automatic security updates are enabled",
+      "cis_ref": "CIS Ubuntu 24.04 §1.2 (Package Management)",
+      "result": "failed",
+      "severity": "high",
+      "asset": "web01/os",
+      "rationale": "Most compromises use known, already patched vulnerabilities. unattended-upgrades applies security updates without waiting for someone to remember.",
+      "remediation": "Install `unattended-upgrades` and set `APT::Periodic::Unattended-Upgrade \"1\";` in /etc/apt/apt.conf.d/20auto-upgrades.",
+      "evidence": {
+        "command": "dpkg-query -W -f='${Package} ${Status}\\n' unattended-upgrades 2>&1; grep -hs 'Unattended-Upgrade' /etc/apt/apt.conf.d/20auto-upgrades",
+        "output": "dpkg-query: no packages found matching unattended-upgrades\n[evaluation] output does not match /^unattended-upgrades install ok installed$/; output does not match /Unattended-Upgrade\\s+\"1\"/",
+        "collected_at": "2026-12-02T16:19:22+00:00"
+      },
+      "iso27001": [
+        "A.8.8"
+      ],
+      "nist_csf": [
+        "PR.PS-02"
+      ]
+    },
+    {
+      "check_id": "CW-030",
+      "title": "Bootloader is password protected",
+      "cis_ref": "CIS Ubuntu 24.04 §1.4 (Configure Bootloader)",
+      "result": "not_applicable",
+      "severity": "medium",
+      "asset": "web01/os",
+      "rationale": "Without a GRUB password, anyone with console access can boot into single user mode as root.",
+      "remediation": "Create a PBKDF2 hash with `grub-mkpasswd-pbkdf2`, add superusers and password_pbkdf2 to /etc/grub.d/, run `update-grub`.",
+      "evidence": {
+        "command": "[ -f /boot/grub/grub.cfg ]",
+        "output": "(applies_if exited 1) No GRUB configuration on the target (containers do not boot their own kernel).",
+        "collected_at": "2026-12-02T16:19:22+00:00"
+      },
+      "iso27001": [
+        "A.8.9",
+        "A.8.2"
+      ],
+      "nist_csf": [
+        "PR.PS-01",
+        "PR.AA-05"
+      ]
+    },
+    {
+      "check_id": "CW-031",
+      "title": "Host firewall is active with default deny inbound",
+      "cis_ref": "CIS Ubuntu 24.04 §4.1 (UncomplicatedFirewall)",
+      "result": "failed",
+      "severity": "high",
+      "asset": "web01/os",
+      "rationale": "A default deny policy means a new listener (for example the port 4444 backdoor in nightwatch-soc scenario 05) is not reachable just because it started.",
+      "remediation": "`ufw default deny incoming && ufw allow 22/tcp && ufw allow 80/tcp && ufw allow 443/tcp && ufw enable`",
+      "evidence": {
+        "command": "ufw status verbose 2>&1",
+        "output": "sh: 1: ufw: not found\n[evaluation] output does not match /^Status: active/; output does not match /Default: deny \\(incoming\\)/",
+        "collected_at": "2026-12-02T16:19:22+00:00"
+      },
+      "iso27001": [
+        "A.8.20"
+      ],
+      "nist_csf": [
+        "PR.IR-01"
+      ]
+    },
+    {
+      "check_id": "CW-032",
+      "title": "IP forwarding is disabled",
+      "cis_ref": "CIS Ubuntu 24.04 §3.3 (Network Kernel Parameters)",
+      "result": "failed",
+      "severity": "medium",
+      "asset": "web01/os",
+      "rationale": "A web server is not a router. Forwarding lets a compromised host pivot traffic between networks.",
+      "remediation": "Set `net.ipv4.ip_forward = 0` in /etc/sysctl.d/60-hardening.conf and run `sysctl --system`.",
+      "evidence": {
+        "command": "echo \"running: $(sysctl -n net.ipv4.ip_forward 2>/dev/null)\"; echo \"configured: $(grep -HsE '^\\s*net\\.ipv4\\.ip_forward\\s*=' /usr/lib/sysctl.d/*.conf /etc/sysctl.d/*.conf /etc/sysctl.conf | tail -1)\"",
+        "output": "running: 1\nconfigured:\n[evaluation] output does not match /^configured: /\\S+:\\s*[a-z0-9_.]+\\s*=\\s*0\\s*$/",
+        "collected_at": "2026-12-02T16:19:22+00:00"
+      },
+      "iso27001": [
+        "A.8.20"
+      ],
+      "nist_csf": [
+        "PR.IR-01"
+      ]
+    },
+    {
+      "check_id": "CW-033",
+      "title": "ICMP redirects are not accepted",
+      "cis_ref": "CIS Ubuntu 24.04 §3.3 (Network Kernel Parameters)",
+      "result": "failed",
+      "severity": "medium",
+      "asset": "web01/os",
+      "rationale": "Accepting redirects lets anyone on the local network change this host's routing table.",
+      "remediation": "Set `net.ipv4.conf.all.accept_redirects = 0` and `net.ipv4.conf.default.accept_redirects = 0`.",
+      "evidence": {
+        "command": "echo \"running: $(sysctl -n net.ipv4.conf.all.accept_redirects 2>/dev/null)\"; echo \"configured: $(grep -HsE '^\\s*net\\.ipv4\\.conf\\.all\\.accept_redirects\\s*=' /usr/lib/sysctl.d/*.conf /etc/sysctl.d/*.conf /etc/sysctl.conf | tail -1)\"",
+        "output": "running: 0\nconfigured:\n[evaluation] output does not match /^configured: /\\S+:\\s*[a-z0-9_.]+\\s*=\\s*0\\s*$/",
+        "collected_at": "2026-12-02T16:19:22+00:00"
+      },
+      "iso27001": [
+        "A.8.20"
+      ],
+      "nist_csf": [
+        "PR.IR-01"
+      ]
+    },
+    {
+      "check_id": "CW-034",
+      "title": "TCP SYN cookies are enabled",
+      "cis_ref": "CIS Ubuntu 24.04 §3.3 (Network Kernel Parameters)",
+      "result": "failed",
+      "severity": "low",
+      "asset": "web01/os",
+      "rationale": "SYN cookies keep the host answering legitimate connections during a SYN flood.",
+      "remediation": "Set `net.ipv4.tcp_syncookies = 1`.",
+      "evidence": {
+        "command": "echo \"running: $(sysctl -n net.ipv4.tcp_syncookies 2>/dev/null)\"; echo \"configured: $(grep -HsE '^\\s*net\\.ipv4\\.tcp_syncookies\\s*=' /usr/lib/sysctl.d/*.conf /etc/sysctl.d/*.conf /etc/sysctl.conf | tail -1)\"",
+        "output": "running: 1\nconfigured:\n[evaluation] output does not match /^configured: /\\S+:\\s*[a-z0-9_.]+\\s*=\\s*1\\s*$/",
+        "collected_at": "2026-12-02T16:19:22+00:00"
+      },
+      "iso27001": [
+        "A.8.20"
+      ],
+      "nist_csf": [
+        "PR.IR-01"
+      ]
+    },
+    {
+      "check_id": "CW-035",
+      "title": "Martian packets are logged",
+      "cis_ref": "CIS Ubuntu 24.04 §3.3 (Network Kernel Parameters)",
+      "result": "failed",
+      "severity": "low",
+      "asset": "web01/os",
+      "rationale": "Packets with impossible source addresses are a sign of spoofing and should reach the logs.",
+      "remediation": "Set `net.ipv4.conf.all.log_martians = 1` and `net.ipv4.conf.default.log_martians = 1`.",
+      "evidence": {
+        "command": "echo \"running: $(sysctl -n net.ipv4.conf.all.log_martians 2>/dev/null)\"; echo \"configured: $(grep -HsE '^\\s*net\\.ipv4\\.conf\\.all\\.log_martians\\s*=' /usr/lib/sysctl.d/*.conf /etc/sysctl.d/*.conf /etc/sysctl.conf | tail -1)\"",
+        "output": "running: 0\nconfigured:\n[evaluation] output does not match /^configured: /\\S+:\\s*[a-z0-9_.]+\\s*=\\s*1\\s*$/",
+        "collected_at": "2026-12-02T16:19:22+00:00"
+      },
+      "iso27001": [
+        "A.8.15",
+        "A.8.16"
+      ],
+      "nist_csf": [
+        "DE.CM-01"
+      ]
+    },
+    {
+      "check_id": "CW-036",
+      "title": "Address space layout randomisation is fully enabled",
+      "cis_ref": "CIS Ubuntu 24.04 §1.5 (Additional Process Hardening)",
+      "result": "failed",
+      "severity": "medium",
+      "asset": "web01/os",
+      "rationale": "ASLR (value 2) makes memory corruption exploits much less reliable.",
+      "remediation": "Set `kernel.randomize_va_space = 2`.",
+      "evidence": {
+        "command": "echo \"running: $(sysctl -n kernel.randomize_va_space 2>/dev/null)\"; echo \"configured: $(grep -HsE '^\\s*kernel\\.randomize_va_space\\s*=' /usr/lib/sysctl.d/*.conf /etc/sysctl.d/*.conf /etc/sysctl.conf | tail -1)\"",
+        "output": "running: 2\nconfigured:\n[evaluation] output does not match /^configured: /\\S+:\\s*[a-z0-9_.]+\\s*=\\s*2\\s*$/",
+        "collected_at": "2026-12-02T16:19:22+00:00"
+      },
+      "iso27001": [
+        "A.8.9"
+      ],
+      "nist_csf": [
+        "PR.PS-01"
+      ]
+    },
+    {
+      "check_id": "CW-037",
+      "title": "Apache does not disclose its version (ServerTokens Prod, ServerSignature Off)",
+      "cis_ref": "CIS Apache 2.4 §8 (Information Leakage)",
+      "result": "failed",
+      "severity": "medium",
+      "asset": "web01/apache2",
+      "rationale": "Version banners let scanners such as nikto (nightwatch-soc scenario 03) match the server to known CVEs without trying them.",
+      "remediation": "In /etc/apache2/conf-available/security.conf set `ServerTokens Prod` and `ServerSignature Off`.",
+      "evidence": {
+        "command": "grep -RhiE '^\\s*Server(Tokens|Signature)\\s' /etc/apache2/apache2.conf /etc/apache2/conf-enabled/ /etc/apache2/sites-enabled/",
+        "output": "ServerTokens Full\nServerSignature On\n[evaluation] output does not match /^\\s*ServerTokens\\s+Prod\\s*$/; output does not match /^\\s*ServerSignature\\s+Off\\s*$/; output matches forbidden /^\\s*ServerTokens\\s+(?!Prod)\\w+/; output matches forbidden /^\\s*ServerSignature\\s+(On|EMail)/",
+        "collected_at": "2026-12-02T16:19:22+00:00"
+      },
+      "iso27001": [
+        "A.8.9"
+      ],
+      "nist_csf": [
+        "PR.PS-01"
+      ]
+    },
+    {
+      "check_id": "CW-038",
+      "title": "HTTP TRACE method is disabled",
+      "cis_ref": "CIS Apache 2.4 §5 (Minimize Features, Content and Options)",
+      "result": "failed",
+      "severity": "medium",
+      "asset": "web01/apache2",
+      "rationale": "TRACE echoes the request back, which can expose cookies and headers to cross-site tracing.",
+      "remediation": "Set `TraceEnable Off`.",
+      "evidence": {
+        "command": "grep -RhiE '^\\s*TraceEnable\\s' /etc/apache2/apache2.conf /etc/apache2/conf-enabled/ /etc/apache2/sites-enabled/",
+        "output": "TraceEnable On\n[evaluation] output does not match /^\\s*TraceEnable\\s+Off\\s*$/; output matches forbidden /^\\s*TraceEnable\\s+(On|extended)/",
+        "collected_at": "2026-12-02T16:19:22+00:00"
+      },
+      "iso27001": [
+        "A.8.9"
+      ],
+      "nist_csf": [
+        "PR.PS-01"
+      ]
+    },
+    {
+      "check_id": "CW-039",
+      "title": "Directory listing is disabled",
+      "cis_ref": "CIS Apache 2.4 §5 (Minimize Features, Content and Options)",
+      "result": "failed",
+      "severity": "medium",
+      "asset": "web01/apache2",
+      "rationale": "With Options Indexes, any folder without an index file (such as /docs/ in the Acme Shop app) shows its full contents.",
+      "remediation": "Replace `Options Indexes FollowSymLinks` with `Options FollowSymLinks` (or `-Indexes`) for /var/www/.",
+      "evidence": {
+        "command": "grep -RhiE '^\\s*Options\\s' /etc/apache2/apache2.conf /etc/apache2/conf-enabled/ /etc/apache2/sites-enabled/",
+        "output": "Options FollowSymLinks\n\tOptions Indexes FollowSymLinks\n\t\t\tOptions +ExecCGI -MultiViews +SymLinksIfOwnerMatch\n[evaluation] output matches forbidden /^\\s*Options\\b[^#\\n]*(\\s|\\+)Indexes/",
+        "collected_at": "2026-12-02T16:19:22+00:00"
+      },
+      "iso27001": [
+        "A.8.3",
+        "A.8.9"
+      ],
+      "nist_csf": [
+        "PR.DS-01",
+        "PR.PS-01"
+      ]
+    },
+    {
+      "check_id": "CW-040",
+      "title": "Unneeded Apache modules (autoindex, status) are disabled",
+      "cis_ref": "CIS Apache 2.4 §2 (Minimize Apache Modules)",
+      "result": "failed",
+      "severity": "low",
+      "asset": "web01/apache2",
+      "rationale": "Every loaded module is code an attacker can reach. autoindex generates directory listings and status exposes live request data.",
+      "remediation": "`a2dismod -f autoindex status && systemctl reload apache2`",
+      "evidence": {
+        "command": "apache2ctl -M 2>/dev/null | grep -E 'autoindex_module|status_module' || true",
+        "output": "autoindex_module (shared)\n status_module (shared)\n[evaluation] expected no output",
+        "collected_at": "2026-12-02T16:19:22+00:00"
+      },
+      "iso27001": [
+        "A.8.9"
+      ],
+      "nist_csf": [
+        "PR.PS-01"
+      ]
+    },
+    {
+      "check_id": "CW-041",
+      "title": "Apache serves HTTPS",
+      "cis_ref": "CIS Apache 2.4 §7 (SSL/TLS Configuration)",
+      "result": "failed",
+      "severity": "high",
+      "asset": "web01/apache2",
+      "rationale": "Without TLS, the shop's form input and any session cookie cross the network in clear text.",
+      "remediation": "Enable mod_ssl and an HTTPS virtual host with a valid certificate (the lab uses the snakeoil self-signed certificate), then redirect HTTP to HTTPS.",
+      "evidence": {
+        "command": "apache2ctl -S 2>&1 | grep -E ':443\\b' || true",
+        "output": "(no output, exit code 0)\n[evaluation] output does not match /:443\\b/",
+        "collected_at": "2026-12-02T16:19:22+00:00"
+      },
+      "iso27001": [
+        "A.8.24"
+      ],
+      "nist_csf": [
+        "PR.DS-02"
+      ]
+    },
+    {
+      "check_id": "CW-042",
+      "title": "PHP does not disclose its version (expose_php Off)",
+      "cis_ref": "Not in a CIS benchmark (PHP vendor hardening guidance)",
+      "result": "passed",
+      "severity": "low",
+      "asset": "web01/php",
+      "rationale": "expose_php adds an X-Powered-By header with the exact PHP version to every response.",
+      "remediation": "Set `expose_php = Off` in /etc/php/<version>/apache2/php.ini and reload Apache.",
+      "evidence": {
+        "command": "grep -hE '^\\s*expose_php' /etc/php/*/apache2/php.ini",
+        "output": "expose_php = Off",
+        "collected_at": "2026-12-02T16:19:23+00:00"
+      },
+      "iso27001": [
+        "A.8.9"
+      ],
+      "nist_csf": [
+        "PR.PS-01"
+      ]
+    }
+  ]
+}
